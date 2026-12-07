@@ -1,0 +1,63 @@
+# Role 4 — GNN training and experiment handoff
+
+Start here to inspect Sergio's GNN work. All commands below run from the repository root.
+
+| Location | Contents |
+|---|---|
+| `src/` | Current training program and GPU/MPI probe |
+| `slurm/` | Shared launcher and jobs for 1, 2, 1+1, 2+1 GPUs |
+| `container/training.def` | Apptainer environment recipe |
+| `docs/RUNBOOK.md` | Environment, data inputs, training method, and launch instructions |
+| `evidence/results.csv` | Summary derived from the three full runs' JSON files |
+| `evidence/runs/` | Metrics, epoch history, checkpoints, raw logs, and GPU placement |
+| `evidence/source_snapshot/` | Source files collected from the cluster with the results |
+| `evidence/provenance/` | Slurm status, image hash, and original archive hash |
+| `evidence/SHA256SUMS` | Checksums relative to the evidence directory |
+| `artifacts/` | Local original download archive, excluded from Git |
+
+## Recorded results
+
+All three full runs evaluated 8,841 labeled test transactions, including 408 illicit transactions, using seed 42 and Role 1's chronological split.
+
+| Layout | Job | Epochs completed | Best epoch | Illicit precision | Illicit recall | Illicit F1 |
+|---|---|---|---|---|---|---|
+| 1 | 35064 | 25 | 10 | 60.58% | 40.69% | 48.68% |
+| 1+1 | 35065 | 44 | 29 | 65.53% | 37.75% | 47.90% |
+| 2 | 35066 | 44 | 29 | 73.30% | 37.01% | 49.19% |
+
+The full training 1+1 run used Blackwell on `fortran` and Ada on `haskell`. Both other runs used Ada on `haskell`. Use the training runs' own probe logs when discussing hardware. The earlier environment probes used different placements.
+
+## Reproduce a launch
+
+```bash
+module load OpenMPI/4.1.6-GCC-13.2.0
+export SLURM_MPI_TYPE=pmix
+export APPTAINER_IMAGE="$PWD/role4_GNN_Training/training.sif"
+unset SMOKE OUTPUT
+sbatch --partition=gpu --export=ALL,PROBE_ONLY=0 role4_GNN_Training/slurm/submit_1.sbatch
+```
+
+Use `submit_2.sbatch` or `submit_1plus1.sbatch` for the other completed configurations. A probe-only run uses `PROBE_ONLY=1`. A training smoke test uses `PROBE_ONLY=0,SMOKE=1`. Fresh job outputs go to the ignored `runs/` directory. The environment image and raw dataset must be supplied separately.
+
+## Handoff to Roles 5 and 6
+
+Role 5 can find the canonical data input contract and launch instructions in the runbook. Role 6 can read `results.csv`, trace every value to `metrics.json`, generate training curves from `epochs.json`, and inspect placement and provenance in the logs. The recorded checkpoints are included in each evidence run.
+
+Verify evidence integrity on Linux with:
+
+```bash
+(cd role4_GNN_Training/evidence && sha256sum -c SHA256SUMS)
+```
+
+The archive checksum was verified before extraction. The snapshot identifies source collected after the jobs finished. Its identity with the submission-time source has not been independently established. Current executable paths were reorganized after collection. The snapshot preserves the collected paths and contents.
+
+## Limits relevant to reporting
+
+- Four-layer original-feature GNN, one seed per configuration. Two-layer and augmented-feature comparisons remain outstanding.
+- Total job durations include setup and evaluation, and early stopping produced different epoch counts. Hardware also differs across layouts.
+- Sampling depends on MPI world size. Rank-local weighted losses are averaged with different class-weight denominators. These implementation choices affect comparisons across GPU counts and still require correction and verification.
+- MPI gradients pass through CPU buffers. Equal seed-node counts can produce unequal sampled graph workloads.
+- `best.pt` saves the selected model. Restartable optimizer/RNG checkpointing is still outstanding.
+- No completed 2+1 training evidence is included.
+
+Retain the SIF in shared artifact storage and record its hash. The downloaded archive is retained locally under `artifacts/`. Commit the source, runbook, extracted evidence, and checksums for peer review.
