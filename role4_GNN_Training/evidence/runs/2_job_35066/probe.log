@@ -1,0 +1,23 @@
+{
+  "layout": "2",
+  "allreduce_sum": 3.0,
+  "mpi_library": "Open MPI v4.1.6, package: Open MPI root@rust Distribution, ident: 4.1.6, repo rev: v4.1.6, Sep 30, 2023\u0000",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "placement": [
+    {
+      "rank": 0,
+      "host": "haskell",
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "gpu_uuid": "e43c5b1b-5ba9-ee33-618b-f64f709cae17",
+      "cuda_visible_devices": "0"
+    },
+    {
+      "rank": 1,
+      "host": "haskell",
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "gpu_uuid": "075a2006-7dc1-5761-9b86-b8022ccc0a46",
+      "cuda_visible_devices": "0"
+    }
+  ]
+}
