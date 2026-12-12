@@ -1,0 +1,67 @@
+name: Role 6 evidence validation
+
+on:
+  push:
+    branches: [role6-evidence-report]
+  pull_request:
+    paths:
+      - 'ROLE6/**'
+      - '.github/workflows/role6.yml'
+      - 'data/**'
+      - 'src/reference/**'
+      - 'fixtures/**'
+      - 'tests/**'
+      - 'ROLE3/**'
+      - 'role4_GNN_Training/**'
+      - 'results/role2/**'
+      - 'results/role3/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install plotting dependency
+        run: python -m pip install matplotlib==3.10.8
+      - name: Audit repository evidence
+        run: python ROLE6/evidence.py --out results/role6/audit.json
+      - name: Generate figures from passing audit entries
+        if: ${{ always() && hashFiles('results/role6/audit.json') != '' }}
+        run: python ROLE6/figures.py results/role6/audit.json results/role6/figures
+      - name: Missing provenance negative test
+        if: always()
+        run: |
+          mkdir -p results/role6
+          input=$(mktemp)
+          trap 'rm -f "$input"' EXIT
+          printf 'date: test\n' > "$input"
+          status=0
+          python ROLE6/evidence.py --env-only "$input" > results/role6/negative-test.json || status=$?
+          test "$status" -eq 1
+          python -c 'import json; assert "host" in json.load(open("results/role6/negative-test.json"))["errors"]'
+      - name: Sequential reference tests
+        if: always()
+        run: |
+          mkdir -p results/role6
+          bash tests/run_tests.sh 2>&1 | tee results/role6/reference-tests.log
+      - name: Independent synthetic OpenMP smoke test
+        if: always()
+        run: bash ROLE6/smoke_test.sh
+      - name: Archive results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: role6-evidence
+          path: results/role6/
+          if-no-files-found: error

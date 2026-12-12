@@ -1,0 +1,11 @@
+claim,evidence,status,limitation
+Dataset size and chronological split,data/manifest.json and data/time_distribution.txt,repository metadata reconciled,Raw Elliptic inputs unavailable
+Role 1 evaluation function,data/test_evaluate.py,independently run (4 passed),Unit tests use small label examples
+Sequential reference correctness,tests/run_tests.sh and results/role6/reference-tests.log,independently run (11 passed),Fixture and synthetic graph coverage
+Full-graph reference runtime and output checksum,results/role2/elliptic_laptop_run1.meta.json and results/role2/elliptic_graph_features.sha256,historical metadata checked,Full feature CSV unavailable
+Synthetic OpenMP parity,ROLE6/smoke_test.sh and results/role6/smoke_*/smoke.log,independently run (2000 matching rows),One generated graph with four configured threads
+Full-dataset parallel parity,README.md and ROLE3/README.md,reported by project,Full Elliptic outputs and MPI rerun unavailable
+CPU speedup and efficiency,ROLE3/run_benchmarks.sh and expected results/role3/bench_*/ directory,pending,Historical raw logs and measurements unavailable
+Recorded two-GPU illicit F1 0.4918566775,role4_GNN_Training/evidence/results.csv and archived runs/2_job_35066/metrics.json,historical result independently recalculated,One seed and differing workloads
+GNN epoch selection,role4_GNN_Training/evidence/results.csv and archived runs/*/epochs.json,historical records reconciled,GPU training was not independently rerun
+Graph augmentation improves illicit detection,Role 5 integration handoff,pending,Paired original-feature and augmented evidence unavailable
