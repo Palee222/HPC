@@ -27,7 +27,9 @@ expect_reject() {
         echo "FAIL: $what was accepted"
         return 1
     fi
-    echo "PASS: $what rejected ($(grep -m1 FAIL "$out/negative/last.log" | sed 's/^ *//'))"
+    local why
+    why=$(grep -m1 FAIL "$out/negative/last.log" || tail -n 1 "$out/negative/last.log")
+    echo "PASS: $what rejected (${why#"${why%%[![:space:]]*}"})"
 }
 
 smoke() {
