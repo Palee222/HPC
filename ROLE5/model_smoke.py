@@ -57,7 +57,8 @@ def main():
     a = ap.parse_args()
 
     x, labels, steps, split, seeds, neighbors, mu, sd = train.read_data(a.root, "role1")
-    g = load_graph_features(a.features, n_nodes=len(x))
+    g = load_graph_features(a.features, n_nodes=len(x),
+                            mapping=Path(a.root) / "data/transaction_mapping.csv")
     print(f"Role 4 loader: x {x.shape}, labeled train/val/test {[len(s) for s in seeds]}")
     print(f"graph features: {g.shape}, row i = node_id i")
 

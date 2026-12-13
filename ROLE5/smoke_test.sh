@@ -68,6 +68,12 @@ smoke() {
     python3 -c 'import sys; p=sys.argv[1]; b=bytearray(open(p,"rb").read()); b[-1]^=1; open(p,"wb").write(b)' \
         "$out/negative/graph_features.npy"
     expect_reject "tampered tensor" python3 ROLE5/validate.py tensor "$out/negative/graph_features.npy"
+    awk 'NR==3 {held=$0; next} NR==4 {print; print held; next} {print}' "$map" > "$out/negative/mapping_swapped.csv"
+    expect_reject "mapping that differs from the tensor's" python3 ROLE5/validate.py tensor \
+        "$out/openmp/graph_features.npy" --mapping "$out/negative/mapping_swapped.csv"
+    expect_reject "loading the tensor with that mapping" python3 -c \
+        'import sys; sys.path.insert(0, "ROLE5"); from adapter import load_graph_features; load_graph_features(sys.argv[1], mapping=sys.argv[2])' \
+        "$out/openmp/graph_features.npy" "$out/negative/mapping_swapped.csv"
     cp -R "$out/input/data" "$out/negative/data"
     last=$(( NODES - 1 ))
     echo "0,$last" >> "$out/negative/data/node_edges.csv"

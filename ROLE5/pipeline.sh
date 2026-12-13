@@ -141,7 +141,8 @@ pipeline() {
     step "feature-to-model adapter"
     python3 ROLE5/adapter.py "$features" --mapping "$data/transaction_mapping.csv" --meta "$meta" \
         --out "$out/graph_features.npy"
-    python3 ROLE5/validate.py tensor "$out/graph_features.npy" --csv "$features" --json "$out/check_tensor.json"
+    python3 ROLE5/validate.py tensor "$out/graph_features.npy" --csv "$features" \
+        --mapping "$data/transaction_mapping.csv" --json "$out/check_tensor.json"
 
     step "run manifest"
     python3 ROLE5/release.py run "$out"
