@@ -6,17 +6,38 @@ Can parallel execution reduce graph feature computation time while preserving th
 
 ## Data and methods
 
-The [Role 1 manifest](../data/manifest.json) specifies 203,769 transactions, 234,355 edges and 49 time steps. Training covers steps 1–34, validation steps 35–41, and testing steps 42–49. The [saved distribution](../data/time_distribution.txt) reconciles to 36,824 test transactions, including 8,841 labeled transactions and 408 illicit positives. Unknown labels are excluded from supervised scoring. These counts were checked against the repository records. The external CSVs were unavailable for regeneration.
+On 13 December 2026 Role 6 downloaded the three Elliptic CSVs from the [public mirror documented in the reproduction guide](../REPRODUCE.md) and verified all three against [Role 1's SHA-256 declarations](../data/checksums.json). The pipeline validated 203,769 transactions, 234,355 edges, and 49 time steps. It found 4,545 illicit, 42,019 licit, and 157,205 unknown labels, with zero cross-time edges. It regenerated the mapping and chronological splits and matched every per-step label count in the [saved distribution](../data/time_distribution.txt). Unknown labels are excluded from supervised scoring.
+
+| Split | Time steps | Transactions | Labeled transactions |
+|---|---:|---:|---:|
+| Train | 1–34 | 136,265 | 29,894 |
+| Validation | 35–41 | 30,680 | 7,829 |
+| Test | 42–49 | 36,824 | 8,841 |
 
 The [Role 2 reference](../src/reference/README.md) implements the shared [feature contract](../docs/feature_spec.md). Role 3 uses OpenMP for node-level parallelism. MPI assigns whole time steps to ranks and replicates the graph across ranks. Its scaling protocol compares each run against the reference before recording elapsed time. Speedup divides the one-core median for the same execution mode by the configuration median. Efficiency divides speedup by ranks times threads. The source and run-plan format are in the [Role 3 handoff](../ROLE3/README.md).
 
 ## Independent correctness runs
 
-Role 6 used Ubuntu 24.04 under WSL2, GCC 13.3.0 and Python 3.12.3 with Roles 1–4 at `4c8f3d1be1e4d63d86488aba6bebdc561c3b7ac7`. The Role 1 evaluation unit tests passed 4 of 4. The sequential reference passed all 11 checks covering golden fixtures, metadata, Python-oracle parity, determinism and invalid input handling.
+Role 6 ran the full Elliptic pipeline from a clean checkout of `26b309d2163aa038147c39c34580aa2821a3afc4`, which integrates `main` at `08249f9e63d5c56c1c3881c52bc135a345fd5786`. The environment was Ubuntu 24.04 under WSL2 (x86-64), GCC 13.3.0, Python 3.12.3, and NumPy 2.2.6. OpenMP recorded eight threads with core placement, close binding and dynamic adjustment disabled. [Environment and command](evidence/elliptic_openmp_20261213/environment.txt) · [Pipeline log](evidence/elliptic_openmp_20261213/pipeline.log)
 
-On the deterministic smoke graph with seed 42, seven time steps and 2,000 nodes, the reference and OpenMP configured for four threads agreed on all 2,000 rows. The maximum absolute PageRank difference was zero. Both output CSVs had SHA-256 `d4e10a1890b3ecd67c58da1c5bc7667a2c4e1673834c65459b9451ce0761397a`. The logs record the comparison conditions and inputs.
+- **Full-dataset parity.** All 203,769 rows matched the fresh sequential reference. The maximum absolute PageRank difference was zero. Both output CSVs had SHA-256 `567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f`. [Independent comparison](evidence/elliptic_openmp_20261213/independent-parity.txt) · [Output hashes](evidence/elliptic_openmp_20261213/output-sha256.txt)
+- **Pipeline contracts.** All 52 checks passed (28 data, 15 feature, 9 tensor). The output tensor had shape `(203769, 11)`, dtype `float64`, and all values matched the feature CSV in node-ID order. Its SHA-256 was `07ea5e80bb2f8ca01f2f4b3aabee55563114064ee9d93557621e68097514ef77`. The full local run manifest verified all 12 entries before the large outputs were kept outside Git. [Run manifest](evidence/elliptic_openmp_20261213/manifest.json) · [Manifest check](evidence/elliptic_openmp_20261213/run-manifest-check.log)
+- **Regression tests.** The sequential reference passed all 11 checks covering golden fixtures, metadata, Python-oracle parity, determinism and invalid input handling. The Role 1 and Role 5 unit suites passed all 22 tests combined. The four-thread synthetic OpenMP run at seed 42 matched all 2,000 rows with zero PageRank difference and byte-identical feature CSVs. All three Role 6 release-audit tests and the missing-provenance check passed.
 
-The [Role 2 laptop metadata](../results/role2/elliptic_laptop_run1.meta.json) reports 0.470916 s and 27.1 MiB for the full graph. The repository records the feature CSV's expected checksum. The full CSV was unavailable to verify. The independent checks cover fixtures and synthetic graphs. Full-dataset parity and MPI execution are outside those checks.
+The independent Linux reference hash matched the [historical Linux GCC hash](../results/role5/elliptic_reference_platforms.txt). Role 2's historical laptop record reports 0.470916 s and 27.1 MiB and lists the Apple Clang reference hash `464557e0…0aed`. Role 5's recorded cross-platform comparison found a maximum PageRank difference of `6.040e-14`, within the project tolerance of `1e-9`. The independent OpenMP comparison used the reference generated in the same WSL run. [Role 2 laptop metadata](../results/role2/elliptic_laptop_run1.meta.json) · [Independent platform check](evidence/elliptic_openmp_20261213/reference_sha256.txt)
+
+## Historical Role 5 integration evidence
+
+The Role 5 release checker verified all 206 entries for `role5-rc1`, generated from `791fe0bf129ae27f24a80ae860dceeb2c29830b5`. Four historical full-dataset run manifests passed checks of their nine committed outputs each. Each records 203,769 parity rows, zero PageRank difference, and the same tensor hash reproduced by Role 6. The two large feature CSVs and the tensor are represented by recorded hashes in those historical manifests. [Release manifest](../ROLE5/release/MANIFEST.json) · [Release check](evidence/elliptic_openmp_20261213/release-check.log)
+
+| Role 5 record | Configuration | Recorded parity |
+|---|---|---|
+| [Fresh-clone container OpenMP](../results/role5/clean_run_b88a1fe1ca5c/elliptic_openmp/manifest.json) | 8 threads | Exact |
+| [Fresh-clone container MPI](../results/role5/clean_run_b88a1fe1ca5c/elliptic_mpi/manifest.json) | 4 ranks × 2 threads | Exact |
+| [SciTech job 45233](../results/role5/scitech_20261213/job_45233_mpi/manifest.json) | 1 node, 4 ranks × 4 threads | Exact |
+| [SciTech job 45234](../results/role5/scitech_20261213/job_45234_mpi/manifest.json) | 2 nodes, 2 ranks per node × 4 threads | Exact |
+
+Role 5's [clean-run log](../results/role5/clean_run_b88a1fe1ca5c/clean_run.log) also records a CPU forward/backward compatibility check with 165 original inputs and with 176 inputs after adding the 11 graph features. The independent Role 6 run verified the tensor handoff through CSV-to-tensor validation. Independent MPI execution and model training were outside that run.
 
 ## Historical GNN measurements
 
@@ -28,12 +49,11 @@ Role 4 recorded three original-feature, four-layer GNN runs. The checker verifie
 | 1+1 | 35065 | 44 | 29 | 65.53% | 37.75% | 47.90% |
 | 2 | 35066 | 44 | 29 | 73.30% | 37.01% | 49.19% |
 
-The figures `gnn_metrics.png` and `gnn_validation_f1.png` show the archived test metrics and validation curves. Diamonds in the validation figure mark the epochs used for test evaluation. The [Role 4 handoff](../role4_GNN_Training/README.md) documents differences in GPU models, sampling by world size, weighted-loss aggregation and epoch counts. These jobs provide a descriptive comparison at one seed. GPU scaling would require comparable workloads and hardware, and uncertainty would require repeated seeds. Role 6 checked the archived records and did not rerun training or establish the identity of the collected source snapshot with submission-time source.
+The figures `gnn_metrics.png` and `gnn_validation_f1.png` show the archived test metrics and validation curves. Diamonds in the validation figure mark the epochs used for test evaluation. The [Role 4 handoff](../role4_GNN_Training/README.md) documents differences in GPU models, sampling by world size, weighted-loss aggregation and epoch counts. These jobs provide a descriptive comparison at one seed. GPU scaling would require comparable workloads and hardware, and uncertainty would require repeated seeds. The identity of the collected source snapshot with submission-time source remains unverified.
 
-## Outstanding evidence
+## Outstanding experiments
 
-- The Role 3 benchmark directory and its raw logs are unavailable in this checkout. CPU speedup and efficiency values remain pending. The smoke timings were collected for correctness testing.
-- Role 5 integration is awaiting handoff. Assessing augmentation requires paired original-feature and augmented runs under the same split and comparable training settings.
-- Full-dataset verification requires the original Elliptic inputs and a full reference and parallel comparison.
+- CPU scaling awaits Role 3's repeated cluster benchmarks and their raw logs. Role 5's historical integration runs and Role 6's full-dataset run establish parity and pipeline correctness.
+- Augmented GNN performance awaits Role 4's paired original-feature and augmented runs under the same split and comparable training settings. The tensor handoff and compatibility check establish that the graph features can reach the model.
 
 The [claims table](claims_to_evidence.csv) maps each result to its source and scope. The [reproduction guide](README.md) lists the commands and GitHub Actions artifact.

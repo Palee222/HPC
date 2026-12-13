@@ -15,6 +15,11 @@ on:
       - 'role4_GNN_Training/**'
       - 'results/role2/**'
       - 'results/role3/**'
+      - 'ROLE5/**'
+      - 'REPRODUCE.md'
+      - 'env/**'
+      - 'results/role5/**'
+      - 'slurm/**'
   workflow_dispatch:
 
 permissions:
@@ -50,6 +55,14 @@ jobs:
           python ROLE6/evidence.py --env-only "$input" > results/role6/negative-test.json || status=$?
           test "$status" -eq 1
           python -c 'import json; assert "host" in json.load(open("results/role6/negative-test.json"))["errors"]'
+      - name: Role 5 release audit tests
+        if: always()
+        run: python -m unittest ROLE6.test_evidence
+      - name: Verify the committed independent Elliptic run record
+        if: always()
+        run: |
+          (cd ROLE6/evidence/elliptic_openmp_20261213 && sha256sum -c SHA256SUMS)
+          python ROLE5/release.py check ROLE6/evidence/elliptic_openmp_20261213/manifest.json
       - name: Sequential reference tests
         if: always()
         run: |

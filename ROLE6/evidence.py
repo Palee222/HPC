@@ -8,6 +8,8 @@ import json
 import math
 import re
 import statistics
+import subprocess
+import sys
 import tarfile
 from pathlib import Path, PurePosixPath
 
@@ -21,7 +23,7 @@ ENV_FIELDS = (
 )
 COUNTS = ("tp", "fp", "fn", "tn")
 RUN_FILES = ("metrics.json", "epochs.json", "environment.txt", "probe.log", "train.log", "best.pt")
-AUDIT_ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, tarfile.TarError, csv.Error)
+AUDIT_ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, tarfile.TarError, csv.Error, subprocess.SubprocessError)
 
 
 def sha256(path):
@@ -244,6 +246,51 @@ def gnn(base, data):
     }
 
 
+def role5_release(path, root):
+    manifest = read_json(path)
+    require(manifest["kind"] == "role5-release", "expected a Role 5 release manifest")
+    release = manifest["release"]
+    commit = manifest["generated_from_commit"]
+    require(isinstance(release, str) and release.strip() and re.fullmatch(r"[0-9a-f]{40}", commit),
+            "invalid Role 5 release identity")
+    files = manifest["files"]
+    require(isinstance(files, dict) and files, "empty or invalid Role 5 release file list")
+
+    clean_run = manifest["clean_run"]
+    require(clean_run["passed"] is True, "Role 5 clean-run record did not pass")
+    log = clean_run["dir"] + "/clean_run.log"
+    log_hash = clean_run["log_sha256"]
+    require(files.get(log, log_hash) == log_hash, "conflicting clean-run log hashes")
+    entries = {**files, log: log_hash}
+    for name, checksum in entries.items():
+        relative = PurePosixPath(name)
+        require(
+            relative.as_posix() == name and not relative.is_absolute()
+            and ".." not in relative.parts and "\\" not in name and ":" not in name
+            and (root / name).resolve().is_relative_to(root),
+            f"unsafe Role 5 release path: {name}",
+        )
+        require(isinstance(checksum, str) and re.fullmatch(r"[0-9a-f]{64}", checksum),
+                f"invalid Role 5 release checksum: {name}")
+
+    result = subprocess.run(
+        [sys.executable, str(root / "ROLE5/release.py"), "check", str(path)],
+        cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+    output = result.stdout.splitlines()
+    if result.returncode:
+        return {"status": "fail", "errors": output + result.stderr.splitlines(),
+                "checker_exit_code": result.returncode}
+    return {
+        "scope": "historical Role 5 release snapshot and clean-run log integrity",
+        "release": release,
+        "generated_from_commit": commit,
+        "verified_entries": len(entries),
+        "clean_run_log": log,
+        "checker_output": output,
+    }
+
+
 def configuration(row):
     mode, ranks, threads = row["mode"], int(row["ranks"]), int(row["threads"])
     require(mode in {"openmp", "mpi", "hybrid"} and min(ranks, threads) >= 1
@@ -331,7 +378,7 @@ def main():
         report.update({f"cpu:{run.name}": audit(cpu, run, root) for run in runs})
     else:
         report["cpu"] = {"status": "pending", "reason": "No Role 3 benchmark directory found"}
-    report["role5"] = {"status": "pending", "reason": "Awaiting Role 5 integration handoff"}
+    report["role5"] = audit(role5_release, root / "ROLE5/release/MANIFEST.json", root, root)
 
     output = json.dumps(report, indent=2)
     print(output)

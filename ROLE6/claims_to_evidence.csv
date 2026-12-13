@@ -1,11 +1,16 @@
 claim,evidence,status,limitation
-Dataset size and chronological split,data/manifest.json and data/time_distribution.txt,repository metadata reconciled,Raw Elliptic inputs unavailable
-Role 1 evaluation function,data/test_evaluate.py,independently run (4 passed),Unit tests use small label examples
-Sequential reference correctness,tests/run_tests.sh and results/role6/reference-tests.log,independently run (11 passed),Fixture and synthetic graph coverage
-Full-graph reference runtime and output checksum,results/role2/elliptic_laptop_run1.meta.json and results/role2/elliptic_graph_features.sha256,historical metadata checked,Full feature CSV unavailable
-Synthetic OpenMP parity,ROLE6/smoke_test.sh and results/role6/smoke_*/smoke.log,independently run (2000 matching rows),One generated graph with four configured threads
-Full-dataset parallel parity,README.md and ROLE3/README.md,reported by project,Full Elliptic outputs and MPI rerun unavailable
-CPU speedup and efficiency,ROLE3/run_benchmarks.sh and expected results/role3/bench_*/ directory,pending,Historical raw logs and measurements unavailable
+Raw Elliptic inputs match Role 1 checksums,data/checksums.json and ROLE6/evidence/elliptic_openmp_20261213/input-sha256.txt,independently verified (3 of 3),CSV files are downloaded separately
+Dataset size labels and chronological splits,data/manifest.json and ROLE6/evidence/elliptic_openmp_20261213/check_data.json,independently regenerated and validated,Counts apply to the checksum-identified Elliptic snapshot
+Role 1 evaluation and Role 5 interface tests,data/test_evaluate.py and ROLE5/test_role5.py,independently run (22 passed),Unit test coverage
+Sequential reference correctness,tests/run_tests.sh and CI artifact reference-tests.log,independently run (11 passed),Fixture and synthetic graph coverage
+Synthetic OpenMP parity,ROLE6/smoke_test.sh and results/role6/smoke_*/smoke.log,independently run (2000 matching rows),One generated graph at seed 42 with four threads
+Full-dataset OpenMP parity,ROLE6/evidence/elliptic_openmp_20261213/independent-parity.txt and output-sha256.txt,independently reproduced (203769 matching rows and zero PageRank difference),Eight threads on one WSL host
+Elliptic feature and tensor handoff,ROLE6/evidence/elliptic_openmp_20261213/manifest.json and run-manifest-check.log,independently verified (52 contract checks and 12 output hashes),Model accuracy requires a separate training experiment
+Role 2 full-graph reference runtime and checksum,results/role2/elliptic_laptop_run1.meta.json and results/role5/elliptic_reference_platforms.txt,historical laptop record and independently reproduced Linux hash,Laptop timing pertains to its hardware and compiler
+Role 5 release integrity,ROLE5/release/MANIFEST.json and ROLE6/evidence/elliptic_openmp_20261213/release-check.log,historical release independently checked (206 of 206),File integrity applies to the rc1 snapshot
+Role 5 container and SciTech full-dataset parity,results/role5/clean_run_b88a1fe1ca5c/ and results/role5/scitech_20261213/,historical run records audited (four manifests),Nine committed output hashes per run and large output hashes recorded
+Role 5 model compatibility at 165 and 176 inputs,results/role5/clean_run_b88a1fe1ca5c/clean_run.log,historical CPU forward and backward step,Compatibility check has no classifier performance measurement
+CPU speedup and efficiency,ROLE3/run_benchmarks.sh and expected results/role3/bench_*/ directory,pending,Requires Role 3 repeated cluster measurements and logs
 Recorded two-GPU illicit F1 0.4918566775,role4_GNN_Training/evidence/results.csv and archived runs/2_job_35066/metrics.json,historical result independently recalculated,One seed and differing workloads
-GNN epoch selection,role4_GNN_Training/evidence/results.csv and archived runs/*/epochs.json,historical records reconciled,GPU training was not independently rerun
-Graph augmentation improves illicit detection,Role 5 integration handoff,pending,Paired original-feature and augmented evidence unavailable
+GNN epoch selection,role4_GNN_Training/evidence/results.csv and archived runs/*/epochs.json,historical records reconciled,GPU training was outside the independent reproduction
+Graph augmentation improves illicit detection,Role 4 paired original-feature and augmented training results,pending,Requires comparable runs under the same chronological split

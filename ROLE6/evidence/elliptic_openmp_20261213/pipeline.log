@@ -1,0 +1,214 @@
+
+## environment
+date: 2026-12-13T10:53:37Z
+host: LAPTOP-DTG402L5
+os: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+git_commit: 26b309d2163aa038147c39c34580aa2821a3afc4
+git_dirty: no
+command: bash ROLE5/pipeline.sh --raw /tmp/hpc-role6-elliptic.eiiMGPrE/elliptic_raw --elliptic --mode openmp --threads 8 --out results/role6/elliptic_openmp_reproduction
+compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cflags: -O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)
+openmp_flags: -fopenmp (Makefile default)
+mpi_compiler: none
+mpi_runtime: none
+python: Python 3.12.3
+numpy: 2.2.6
+slurm_job_id: none
+ompi_mca: pml=default btl=default
+slurm_nodelist: none
+slurm_resources: nodes= ntasks= cpus_per_task= mem_per_node=
+modules: none
+mode: openmp
+ranks: 1
+threads: 8
+data_dir: data
+elliptic_checks: 1
+
+## Role 1: checksums, validation, ID mapping, chronological splits
+elliptic_txs_features.csv PASSED
+elliptic_txs_classes.csv PASSED
+elliptic_txs_edgelist.csv PASSED
+CHECKSUM VALIDATION PASSED
+FEATURES VALIDATION
+Total transactions: 203769
+Errors found: 0
+
+CLASSES VALIDATION
+Illicit transactions: 4545
+Licit transactions: 42019
+Unknown transactions: 157205
+Errors found: 0
+
+EDGES VALIDATION
+Total edges: 234355
+Errors found: 0
+Cross-time edges: 0
+
+Validation report saved to: /tmp/hpc-role6-elliptic.eiiMGPrE/repo/data/validation_report.json
+
+VALIDATION PASSED
+TRANSACTION MAPPING
+Total mapped transactions: 203769
+Mapping saved to: /tmp/hpc-role6-elliptic.eiiMGPrE/repo/data/transaction_mapping.csv
+
+LABEL MAPPING
+Total mapped labels: 203769
+Labels saved to: /tmp/hpc-role6-elliptic.eiiMGPrE/repo/data/node_labels.csv
+
+EDGE MAPPING
+Total mapped edges: 234355
+Edges saved to: /tmp/hpc-role6-elliptic.eiiMGPrE/repo/data/node_edges.csv
+
+MAPPING COMPLETED SUCCESSFULLY
+CHRONOLOGICAL DATA SPLIT
+Training transactions: 136265
+Validation transactions: 30680
+Testing transactions: 36824
+
+SUPERVISED MASKS
+Training labeled nodes: 29894
+Validation labeled nodes: 7829
+Testing labeled nodes: 8841
+
+VALIDATION PASSED
+
+## build
+make -C src/reference graphfeat
+make[1]: Entering directory '/tmp/hpc-role6-elliptic.eiiMGPrE/repo/src/reference'
+cc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o main.o main.c
+cc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o graph.o graph.c
+cc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o features.o features.c
+cc -O2 -std=c11 -Wall -Wextra -Wpedantic -o graphfeat main.o graph.o features.o -lm
+make[1]: Leaving directory '/tmp/hpc-role6-elliptic.eiiMGPrE/repo/src/reference'
+make -C ROLE3 openmp_graphfeat
+make[1]: Entering directory '/tmp/hpc-role6-elliptic.eiiMGPrE/repo/ROLE3'
+cc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L -fopenmp OpenMP.c ../src/reference/graph.c ../src/reference/features.c  -lm -o openmp_graphfeat
+make[1]: Leaving directory '/tmp/hpc-role6-elliptic.eiiMGPrE/repo/ROLE3'
+
+## Role 1 contract
+== Role 1 data contract: data
+  PASS  transaction_mapping.csv exists (data/transaction_mapping.csv)
+  PASS  transaction_mapping.csv header (transaction_id,node_id,time_step)
+  PASS  node_labels.csv exists (data/node_labels.csv)
+  PASS  node_labels.csv header (node_id,label)
+  PASS  node_edges.csv exists (data/node_edges.csv)
+  PASS  node_edges.csv header (source_node,target_node)
+  PASS  node_splits.csv exists (data/node_splits.csv)
+  PASS  node_splits.csv header (node_id,split)
+  PASS  node_masks.csv exists (data/node_masks.csv)
+  PASS  node_masks.csv header (node_id,train_mask,val_mask,test_mask)
+  PASS  mapping node_id is 0..N-1 in row order (N=203769)
+  PASS  mapping transaction_id unique
+  PASS  mapping time_step in 1..49
+  PASS  one valid label per node
+  PASS  every edge endpoint is a node_id (0 unresolved)
+  PASS  edges stay inside one time step (0 cross-step)
+  PASS  no self-loops or duplicate edges (0 self-loops, 0 duplicates)
+  PASS  every node in exactly one split
+  PASS  splits are chronological train 1-34 / validation 35-41 / test 42-49 (0 nodes in the wrong split)
+  PASS  one mask row per node, masks disjoint and match split
+  PASS  unknown labels never masked as targets
+  PASS  masked nodes = labeled nodes (train/val/test = 29894/7829/8841)
+  PASS  node count matches data/manifest.json (203769)
+  PASS  edge count matches data/manifest.json (234355)
+  PASS  label counts per step match data/time_distribution.txt
+  PASS  raw elliptic_txs_features.csv checksum
+  PASS  raw elliptic_txs_classes.csv checksum
+  PASS  raw elliptic_txs_edgelist.csv checksum
+passed: 28  failed: 0
+
+## Role 2 reference features
+graphfeat: 203769 nodes, 49 steps, 234355 edges read -> 234355 directed / 234355 undirected (dropped: 0 cross-step, 0 self-loops, 0 duplicates); pagerank L1 delta 2.33e-17; total 0.512 s
+
+## Role 3 openmp features (ranks=1 threads=8) and parity
+launch: local threads=8 ROLE3/openmp_graphfeat --mapping data/transaction_mapping.csv --edges data/node_edges.csv --out results/role6/elliptic_openmp_reproduction/features.csv --meta results/role6/elliptic_openmp_reproduction/features.meta.json
+
+OPENMP DISPLAY ENVIRONMENT BEGIN
+  _OPENMP = '201511'
+  [host] OMP_DYNAMIC = 'FALSE'
+  [host] OMP_NESTED = 'FALSE'
+  [host] OMP_NUM_THREADS = '8'
+  [host] OMP_SCHEDULE = 'DYNAMIC'
+  [host] OMP_PROC_BIND = 'CLOSE'
+  [host] OMP_PLACES = '{0:2},{2:2},{4:2},{6:2},{8:2},{10:2},{12:2},{14:2}'
+  [host] OMP_STACKSIZE = '0'
+  [host] OMP_WAIT_POLICY = 'PASSIVE'
+  [host] OMP_THREAD_LIMIT = '8'
+  [host] OMP_MAX_ACTIVE_LEVELS = '1'
+  [host] OMP_NUM_TEAMS = '0'
+  [host] OMP_TEAMS_THREAD_LIMIT = '0'
+  [all] OMP_CANCELLATION = 'FALSE'
+  [all] OMP_DEFAULT_DEVICE = '0'
+  [all] OMP_MAX_TASK_PRIORITY = '0'
+  [all] OMP_DISPLAY_AFFINITY = 'TRUE'
+  [host] OMP_AFFINITY_FORMAT = 'level %L thread %i affinity %A'
+  [host] OMP_ALLOCATOR = 'omp_default_mem_alloc'
+  [all] OMP_TARGET_OFFLOAD = 'DEFAULT'
+  [host] GOMP_CPU_AFFINITY = ''
+  [host] GOMP_STACKSIZE = '0'
+  [host] GOMP_SPINCOUNT = '300000'
+OPENMP DISPLAY ENVIRONMENT END
+level 1 thread 0x7d823378a7c0 affinity 0-1
+level 1 thread 0x7d82330a76c0 affinity 2-3
+level 1 thread 0x7d82328a66c0 affinity 4-5
+level 1 thread 0x7d82320a56c0 affinity 6-7
+level 1 thread 0x7d82318a46c0 affinity 8-9
+level 1 thread 0x7d82310a36c0 affinity 10-11
+level 1 thread 0x7d82308a26c0 affinity 12-13
+level 1 thread 0x7d82300a16c0 affinity 14-15
+openmp_graphfeat: 203769 nodes, 49 steps, 234355 edges read -> 234355 directed / 234355 undirected (dropped: 0 cross-step, 0 self-loops, 0 duplicates); pagerank L1 delta 2.33e-17; total 0.382 s
+PASS: 203769 rows, max |pagerank diff| = 0.000e+00
+
+## Role 2 feature contract
+== Role 2 feature contract: results/role6/elliptic_openmp_reproduction/features.csv
+  PASS  feature file exists (results/role6/elliptic_openmp_reproduction/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (203769 rows, mapping has 203769)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 6.2e-14)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+  PASS  Elliptic node count (203769)
+passed: 15  failed: 0
+DIFFERENT: reference sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f, recorded 464557e0af40e7688d33ba13643c19fc96ae6c345aaa69287babf3c7f40d0aed (compiler/platform, see slurm/role2_reference.sbatch)
+
+## feature-to-model adapter
+== adapter input: results/role6/elliptic_openmp_reproduction/features.csv
+  PASS  feature file exists (results/role6/elliptic_openmp_reproduction/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (203769 rows, mapping has 203769)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 6.2e-14)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+wrote results/role6/elliptic_openmp_reproduction/graph_features.npy (203769, 11) float64, sha256 07ea5e80bb2f8ca0...
+== model tensor: results/role6/elliptic_openmp_reproduction/graph_features.npy
+  PASS  tensor file exists (results/role6/elliptic_openmp_reproduction/graph_features.npy)
+  PASS  sidecar exists (results/role6/elliptic_openmp_reproduction/graph_features.json)
+  PASS  tensor sha256 matches sidecar
+  PASS  shape matches sidecar ((203769, 11))
+  PASS  columns are the 11 feature columns
+  PASS  dtype (float64)
+  PASS  all values finite
+  PASS  source CSV sha256 matches sidecar
+  PASS  tensor equals CSV values exactly, same row order
+passed: 9  failed: 0
+
+## run manifest
+wrote results/role6/elliptic_openmp_reproduction/manifest.json (status pass)
+
+PIPELINE PASSED: results/role6/elliptic_openmp_reproduction
