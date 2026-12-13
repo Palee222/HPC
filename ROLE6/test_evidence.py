@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -55,6 +56,38 @@ class Role5ReleaseTest(unittest.TestCase):
         report = self.check_release()
         self.assertEqual(report["status"], "fail")
         self.assertIn("unsafe Role 5 release path: ../example.txt", report["errors"])
+
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-c", "user.name=Role 6 test", "-c", "user.email=role6@example.invalid",
+             "-c", "commit.gpgsign=false", *args],
+            cwd=self.root, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+    def advance_checkout(self):
+        self.git("init", "--quiet")
+        self.git("config", "core.autocrlf", "false")
+        self.git("add", "--", "ROLE5/release.py", "example.txt", "results/clean_run/clean_run.log")
+        self.git("commit", "--quiet", "-m", "Record release")
+        self.release["generated_from_commit"] = self.git("rev-parse", "HEAD")
+        (self.root / "example.txt").write_text("new version\n", encoding="utf-8")
+        self.git("commit", "--quiet", "-am", "Advance checkout")
+
+    def test_verifies_the_pinned_release_after_a_committed_change(self):
+        self.advance_checkout()
+        report = self.check_release()
+        self.assertEqual(report["status"], "pass", report)
+        self.assertEqual(report["verification_source"], "manifest commit")
+        self.assertEqual(report["verified_entries"], 2)
+        self.assertTrue(any("changed example.txt" in line for line in report["checkout_checker_output"]))
+
+    def test_local_changes_cannot_fall_back_to_the_pinned_release(self):
+        self.advance_checkout()
+        (self.root / "example.txt").write_text("uncommitted edit\n", encoding="utf-8")
+        report = self.check_release()
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["verification_source"], "checkout")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,8 @@ import statistics
 import subprocess
 import sys
 import tarfile
+import tempfile
+import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +25,10 @@ ENV_FIELDS = (
 )
 COUNTS = ("tp", "fp", "fn", "tn")
 RUN_FILES = ("metrics.json", "epochs.json", "environment.txt", "probe.log", "train.log", "best.pt")
-AUDIT_ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, tarfile.TarError, csv.Error, subprocess.SubprocessError)
+AUDIT_ERRORS = (
+    OSError, ValueError, KeyError, TypeError, IndexError, tarfile.TarError,
+    csv.Error, subprocess.SubprocessError, zipfile.BadZipFile,
+)
 
 
 def sha256(path):
@@ -246,6 +251,35 @@ def gnn(base, data):
     }
 
 
+def check_role5(path, root):
+    return subprocess.run(
+        [sys.executable, str(root / "ROLE5/release.py"), "check", str(path)],
+        cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+
+
+def check_role5_snapshot(path, root, commit, entries):
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, timeout=60)
+
+    if git("merge-base", "--is-ancestor", commit, "HEAD").returncode:
+        return None
+    diff = git("diff", "--name-only", "-z", "HEAD")
+    local_paths = set(diff.stdout.decode("utf-8", errors="surrogateescape").split("\0"))
+    if diff.returncode or entries.keys() & local_paths:
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="role5-release-") as directory:
+        archive_path = Path(directory) / "snapshot.zip"
+        archive = git("archive", "--format=zip", "-o", str(archive_path), commit)
+        if archive.returncode:
+            return None
+        snapshot = Path(directory) / "snapshot"
+        with zipfile.ZipFile(archive_path) as zipped:
+            zipped.extractall(snapshot)
+        return check_role5(path, snapshot)
+
+
 def role5_release(path, root):
     manifest = read_json(path)
     require(manifest["kind"] == "role5-release", "expected a Role 5 release manifest")
@@ -273,21 +307,30 @@ def role5_release(path, root):
         require(isinstance(checksum, str) and re.fullmatch(r"[0-9a-f]{64}", checksum),
                 f"invalid Role 5 release checksum: {name}")
 
-    result = subprocess.run(
-        [sys.executable, str(root / "ROLE5/release.py"), "check", str(path)],
-        cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=60,
-    )
-    output = result.stdout.splitlines()
+    checkout = check_role5(path, root)
+    checkout_output = (checkout.stdout + checkout.stderr).splitlines()
+    result = checkout
+    verification_source = "checkout"
+    if checkout.returncode:
+        snapshot = check_role5_snapshot(path, root, commit, entries)
+        if snapshot is not None:
+            result = snapshot
+            verification_source = "manifest commit"
+
+    output = (result.stdout + result.stderr).splitlines()
     if result.returncode:
-        return {"status": "fail", "errors": output + result.stderr.splitlines(),
-                "checker_exit_code": result.returncode}
+        return {"status": "fail", "errors": output, "checker_exit_code": result.returncode,
+                "verification_source": verification_source, "checkout_checker_output": checkout_output}
     return {
         "scope": "historical Role 5 release snapshot and clean-run log integrity",
         "release": release,
         "generated_from_commit": commit,
         "verified_entries": len(entries),
         "clean_run_log": log,
+        "verification_source": verification_source,
         "checker_output": output,
+        "checkout_checker_exit_code": checkout.returncode,
+        "checkout_checker_output": checkout_output,
     }
 
 

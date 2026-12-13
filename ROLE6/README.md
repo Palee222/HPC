@@ -11,7 +11,7 @@ make test
 bash ROLE6/smoke_test.sh
 ```
 
-The checker returns exit code 1 when an audit fails. Without a local Role 3 benchmark directory, the CPU audit is pending. To audit a supplied run, add `--cpu PATH_TO_BENCHMARK`. The Role 5 audit calls `ROLE5/release.py check` on the release manifest and records the release identity, source revision, clean-run log and number of verified entries.
+The checker returns exit code 1 when an audit fails. Without a local Role 3 benchmark directory, the CPU audit is pending. To audit a supplied run, add `--cpu PATH_TO_BENCHMARK`. The Role 5 audit calls `ROLE5/release.py check` on the release manifest and records the release identity, source revision, clean-run log and number of verified entries. If later commits changed listed files, it preserves the checkout mismatch report and checks the manifest-pinned commit from Git history. Uncommitted changes to listed tracked files fail the audit.
 
 The Role 4 and Role 5 checksums are byte-for-byte. For a fresh Git checkout on Windows, use `git clone --config core.autocrlf=false https://github.com/Palee222/HPC.git` so Git preserves the evidence files' line endings. The checker reads the Role 4 tar archive in place and verifies its checksum before processing the archived run files.
 
