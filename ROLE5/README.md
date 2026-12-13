@@ -152,19 +152,20 @@ above is the command for that entry; how the audit uses it is Role 6's call.
 
 | What | Pin | Where |
 |---|---|---|
-| Python packages | numpy 2.2.6, pytest 8.3.5, matplotlib 3.10.8; torch 2.10.0 (CPU) for the model step | `ROLE5/env/requirements*.txt` |
-| Local/CI build | Ubuntu 24.04, GCC 13, Open MPI 4.1.6, Python 3.12 | `ROLE5/env/Dockerfile` |
-| Cluster | `OpenMPI/4.1.6-GCC-13.2.0` (loads GCC 13.2.0), `SLURM_MPI_TYPE=pmix` | `ROLE5/env/modules.sh` |
+| Python packages | numpy 2.2.6, pytest 8.3.5, matplotlib 3.10.8; torch 2.10.0 (CPU) for the model step | `env/requirements*.txt` |
+| Local/CI build | Ubuntu 24.04, GCC 13, Open MPI 4.1.6, Python 3.12 | `env/Dockerfile` |
+| Cluster (C programs) | `OpenMPI/4.1.5-GCC-12.3.0` (loads GCC 12.3.0), `SLURM_MPI_TYPE=pmix`, admin's `OMPI_MCA_*` fix | `env/modules.sh` |
 | GNN training | Role 4's Apptainer image (Python 3.11, torch 2.10.0+cu128, mpi4py 4.1.2) | `role4_GNN_Training/container/` |
 
-numpy and torch match Role 4's image. Open MPI 4.1.6 is what Role 4's probes
-report on SciTech. Ubuntu 24.04 is also what Role 6 used for the independent
-runs.
+numpy and torch match Role 4's image. The cluster toolchain is the one in the
+course's Slurm example and uses the same GCC 12.3.0 that Roles 2 and 3 load.
+Role 4's GNN jobs keep `OpenMPI/4.1.6-GCC-13.2.0` to match their container.
+Ubuntu 24.04 is also what Role 6 used for the independent runs.
 
 Clean run in the container (only committed files are used):
 
 ```bash
-docker build -t hpc-pipeline ROLE5/env
+docker build -t hpc-pipeline env
 docker run --rm -v "$PWD:/src:ro" -v "$PWD/results/role5:/out" hpc-pipeline \
     bash /src/ROLE5/clean_run.sh /src /out
 ```
@@ -176,14 +177,14 @@ pipeline's inputs.
 ## Cluster
 
 ```bash
-source ROLE5/env/modules.sh
-sbatch ROLE5/slurm/smoke.sbatch                    # synthetic, 2 ranks x 2 threads
+source env/modules.sh
+sbatch slurm/role5_smoke.sbatch                    # synthetic, 2 ranks x 2 threads
 sbatch --export=ALL,ELLIPTIC_DATA_DIR=/path/to/elliptic_bitcoin_dataset \
-    ROLE5/slurm/pipeline.sbatch                    # Elliptic, 1 node, 4 ranks x 4 threads
-sbatch ROLE5/slurm/pipeline_2nodes.sbatch          # MPI ranks on 2 nodes
+    slurm/role5_pipeline.sbatch                    # Elliptic, 1 node, 4 ranks x 4 threads
+sbatch slurm/role5_pipeline_2nodes.sbatch          # MPI ranks on 2 nodes
 ```
 
-The `.sbatch` files only hold resources; `ROLE5/slurm/run_pipeline.sh` reads
+The `.sbatch` files only hold resources; `slurm/role5_run_pipeline.sh` reads
 ranks and threads back from Slurm, so changing `--ntasks` or
 `--cpus-per-task` at submit time is enough. `MODE=openmp` runs one process
 with all the CPUs instead. Results go to `results/role5/job_<id>_<mode>/`.
@@ -205,11 +206,13 @@ check that the launch works and produce the feature tensor.
 
 Proposed, not changed:
 
-1. **Toolchain (Roles 2, 3).** `slurm/role2_reference.sbatch` and
-   `ROLE3/role3_bench.sbatch` load `GCC/12.3.0`, while the only toolchain
-   confirmed on SciTech is Role 4's `OpenMPI/4.1.6-GCC-13.2.0`. Using one
-   module everywhere would make the reference, parallel and GNN runs share a
-   compiler and MPI. `ROLE5/env/modules.sh` uses the Role 4 one.
+1. **Toolchain (Roles 2, 3, 4).** The C programs use
+   `OpenMPI/4.1.5-GCC-12.3.0` (course example, same GCC 12.3.0 as
+   `slurm/role2_reference.sbatch` and `ROLE3/role3_bench.sbatch`). Role 3's job
+   takes `MPI_MODULE` from the caller, so it should be given this module and
+   not a GCC 13 one, which would swap the compiler under it. Role 4 stays on
+   `OpenMPI/4.1.6-GCC-13.2.0` for its container. Someone with SciTech access
+   should confirm both with `module avail OpenMPI`.
 2. **Feature input in `train.py` (Role 4).** There is no option to read the
    graph features yet. A small `--graph-features PATH` that calls
    `load_graph_features` and appends the columns to `x` *before* the

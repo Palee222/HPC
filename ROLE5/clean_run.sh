@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Clean-run check: fresh clone of the committed code, build, all tests, smoke test.
 #
-#   docker build -t hpc-pipeline ROLE5/env
+#   docker build -t hpc-pipeline env
 #   docker run --rm -v "$PWD:/src:ro" -v "$PWD/results/role5:/out" hpc-pipeline \
 #       bash /src/ROLE5/clean_run.sh /src /out
 #
 # Only committed files are used (git clone), so a passing run shows that a
 # fresh checkout works, not just this working copy. Works on any Linux machine
-# with the tools in ROLE5/env/Dockerfile.
+# with the tools in env/Dockerfile.
 #
 # With RAW set to the raw Elliptic folder it also runs the full pipeline on the
 # real data (OpenMP, then MPI) and the Role 4 model step on the real tensor:

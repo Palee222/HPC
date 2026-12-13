@@ -120,9 +120,9 @@ def release_manifest(tag, clean_run, out, allow_dirty=False):
         "generated_from_commit": git("rev-parse", "HEAD"),
         "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
         "environment": {
-            "python_requirements": (ROOT / "ROLE5/env/requirements.txt").read_text().split("\n"),
-            "container": {"file": "ROLE5/env/Dockerfile", "sha256": sha256(ROOT / "ROLE5/env/Dockerfile")},
-            "cluster_modules": "ROLE5/env/modules.sh",
+            "python_requirements": (ROOT / "env/requirements.txt").read_text().split("\n"),
+            "container": {"file": "env/Dockerfile", "sha256": sha256(ROOT / "env/Dockerfile")},
+            "cluster_modules": "env/modules.sh",
             "role4_training_image": role4_image.read_text().strip() if role4_image.is_file() else None,
         },
         "contracts": {
@@ -139,7 +139,7 @@ def release_manifest(tag, clean_run, out, allow_dirty=False):
             "test": "make test",
             "smoke": "bash ROLE5/smoke_test.sh",
             "pipeline": "bash ROLE5/pipeline.sh --raw $ELLIPTIC_DATA_DIR --elliptic --mode openmp --threads 16",
-            "cluster": "sbatch ROLE5/slurm/pipeline.sbatch",
+            "cluster": "sbatch slurm/role5_pipeline.sbatch",
             "check_release": f"python3 ROLE5/release.py check {RELEASE_MANIFEST}",
         },
         "clean_run": {

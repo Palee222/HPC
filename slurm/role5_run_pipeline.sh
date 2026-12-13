@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared body for the Role 5 Slurm jobs. Resources go in the submit_*.sbatch
+# Shared body for the Role 5 Slurm jobs. Resources go in the slurm/role5_*.sbatch
 # wrappers; this script reads them back from Slurm so the launch always
 # matches the allocation.
 #
@@ -10,7 +10,7 @@
 #   SMOKE=1            run ROLE5/smoke_test.sh instead of the full pipeline
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?submit from the repository root}"
-source ROLE5/env/modules.sh
+source env/modules.sh
 
 ranks="${SLURM_NTASKS:-1}"
 threads="${SLURM_CPUS_PER_TASK:-1}"

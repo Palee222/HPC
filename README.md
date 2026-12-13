@@ -56,7 +56,8 @@ ROLE3/           Role 3: OpenMP and MPI versions, benchmark scripts, plots
 ROLE5/           Role 5: pipeline, interface checks, adapter, job templates, release manifest
 fixtures/        small hand-checked graphs with expected outputs
 tests/           test suite, Python oracle, parity checker, graph generator
-slurm/           Slurm job scripts
+slurm/           Slurm job scripts (Role 2 baseline, Role 5 pipeline)
+env/             modules, Python packages, container recipe (Role 5)
 results/         run metadata, checksums and benchmark outputs
 ```
 
@@ -108,6 +109,8 @@ against the reference with:
 ```bash
 python3 tests/compare.py results/role2/graph_features.csv your_output.csv
 ```
+
+Every experiment's exact commands are in [`REPRODUCE.md`](REPRODUCE.md).
 
 **6. Whole pipeline in one command** (Role 5): build, every interface check,
 features, parity and the model tensor. See [`ROLE5/README.md`](ROLE5/README.md).

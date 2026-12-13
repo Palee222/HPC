@@ -1,11 +1,13 @@
 # Toolchain for SciTech. Source it before building or submitting:
-#   source ROLE5/env/modules.sh
+#   source env/modules.sh
 #
-# OpenMPI/4.1.6-GCC-13.2.0 is the module Role 4's MPI jobs ran with (see
-# role4_GNN_Training/evidence/runs/*/probe.log), and it loads GCC 13.2.0 with
-# it, so the C tools, mpi_graphfeat and Role 4's container all see the same
-# Open MPI. Override either variable if `module avail` shows other names.
-MPI_MODULE="${MPI_MODULE:-OpenMPI/4.1.6-GCC-13.2.0}"
+# OpenMPI/4.1.5-GCC-12.3.0 is the module in the course's Slurm example, and it
+# brings GCC 12.3.0, the compiler slurm/role2_reference.sbatch and
+# ROLE3/role3_bench.sbatch already load. So the reference, OpenMP and MPI
+# programs are all built by one compiler with one MPI. Role 4's GNN jobs keep
+# OpenMPI/4.1.6-GCC-13.2.0, which matches the Open MPI inside their container.
+# Override MPI_MODULE if `module avail OpenMPI` shows other names.
+MPI_MODULE="${MPI_MODULE:-OpenMPI/4.1.5-GCC-12.3.0}"
 PYTHON_MODULE="${PYTHON_MODULE:-}"
 
 if type module >/dev/null 2>&1; then

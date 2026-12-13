@@ -23,7 +23,7 @@ mpi:
 	@if command -v $(MPICC) >/dev/null 2>&1; then \
 		$(MAKE) -C ROLE3 mpi_graphfeat; \
 	else \
-		echo "mpicc not found: skipping ROLE3/mpi_graphfeat (load an MPI module, see ROLE5/env/modules.sh)"; \
+		echo "mpicc not found: skipping ROLE3/mpi_graphfeat (load an MPI module, see env/modules.sh)"; \
 	fi
 
 test: reference

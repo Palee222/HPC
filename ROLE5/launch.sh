@@ -28,7 +28,7 @@ if [[ -n "${SLURM_JOB_ID:-}" ]] && command -v srun >/dev/null 2>&1; then
     exec srun --ntasks="$ranks" --cpus-per-task="$threads" --cpu-bind=cores "$@"
 elif [[ "$ranks" -gt 1 ]]; then
     if ! command -v mpiexec >/dev/null 2>&1; then
-        echo "launch: mpiexec not found (load an MPI module, see ROLE5/env/modules.sh)" >&2
+        echo "launch: mpiexec not found (load an MPI module, see env/modules.sh)" >&2
         exit 1
     fi
     extra=()

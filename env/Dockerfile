@@ -3,7 +3,7 @@
 # cluster module Role 4 used (OpenMPI/4.1.6-GCC-13.2.0), and it is the setup
 # Role 6 used for the independent runs.
 #
-#   docker build -t hpc-pipeline ROLE5/env
+#   docker build -t hpc-pipeline env
 #   docker run --rm -v "$PWD:/src:ro" hpc-pipeline bash /src/ROLE5/clean_run.sh /src
 FROM ubuntu:24.04
 

@@ -18,6 +18,7 @@
 #
 # Stops at the first failed step. Everything is logged to OUT/pipeline.log.
 set -euo pipefail
+cmdline="bash ROLE5/pipeline.sh $*"
 cd "$(dirname "$0")/.."
 
 raw=""; data=data; out=""; mode=reference; ranks=1; threads=1; elliptic=0
@@ -61,7 +62,10 @@ pipeline() {
         echo "os: $(uname -srm)"
         echo "git_commit: $(git rev-parse HEAD 2>/dev/null || echo none)"
         echo "git_dirty: $(git status --porcelain --untracked-files=no 2>/dev/null | grep -q . && echo yes || echo no)"
+        echo "command: $cmdline"
         echo "compiler: $(${CC:-cc} --version 2>/dev/null | head -1)"
+        echo "cflags: ${CFLAGS:--O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)}"
+        echo "openmp_flags: ${OMPFLAGS:--fopenmp (Makefile default)}"
         echo "mpi_compiler: $(${MPICC:-mpicc} --version 2>/dev/null | head -1 || echo none)"
         echo "mpi_runtime: $(mpiexec --version 2>/dev/null | head -1 || echo none)"
         echo "python: $(python3 --version 2>&1)"
@@ -69,6 +73,8 @@ pipeline() {
         echo "slurm_job_id: ${SLURM_JOB_ID:-none}"
         echo "ompi_mca: pml=${OMPI_MCA_pml:-default} btl=${OMPI_MCA_btl:-default}"
         echo "slurm_nodelist: ${SLURM_JOB_NODELIST:-none}"
+        echo "slurm_resources: nodes=${SLURM_JOB_NUM_NODES:-} ntasks=${SLURM_NTASKS:-} cpus_per_task=${SLURM_CPUS_PER_TASK:-} mem_per_node=${SLURM_MEM_PER_NODE:-}"
+        echo "modules: ${LOADEDMODULES:-none}"
         echo "mode: $mode"
         echo "ranks: $ranks"
         echo "threads: $threads"
