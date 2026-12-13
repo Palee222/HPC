@@ -8,6 +8,11 @@
 # Only committed files are used (git clone), so a passing run shows that a
 # fresh checkout works, not just this working copy. Works on any Linux machine
 # with the tools in ROLE5/env/Dockerfile.
+#
+# With RAW set to the raw Elliptic folder it also runs the full pipeline on the
+# real data (OpenMP, then MPI) and the Role 4 model step on the real tensor:
+#   docker run --rm -e RAW=/raw -v /path/to/elliptic_bitcoin_dataset:/raw:ro \
+#       -v "$PWD:/src:ro" -v "$PWD/results/role5:/out" hpc-pipeline bash /src/ROLE5/clean_run.sh /src /out
 set -euo pipefail
 src="${1:?usage: clean_run.sh REPO [OUT_DIR]}"
 dest="${2:-}"
@@ -37,6 +42,19 @@ clean_run() {
     make test
     echo; echo "## smoke test"
     bash ROLE5/smoke_test.sh
+
+    if [[ -n "${RAW:-}" ]]; then
+        echo; echo "## full Elliptic pipeline, OpenMP"
+        # Role 4's loader looks for the raw folder here; it is ignored by git
+        ln -s "$RAW" elliptic_bitcoin_dataset
+        bash ROLE5/pipeline.sh --raw "$RAW" --elliptic --mode openmp --threads "${THREADS:-8}" \
+            --out results/role5/elliptic_openmp
+        echo; echo "## full Elliptic pipeline, MPI (4 ranks x 2 threads)"
+        ALLOW_OVERSUBSCRIBE=1 bash ROLE5/pipeline.sh --data data --elliptic --mode mpi --ranks 4 --threads 2 \
+            --out results/role5/elliptic_mpi
+        echo; echo "## Role 4 model input, full dataset"
+        python3 ROLE5/model_smoke.py --root . --features results/role5/elliptic_openmp/graph_features.npy
+    fi
     echo
     echo "CLEAN RUN PASSED: $commit"
 }
@@ -49,7 +67,7 @@ if [[ -n "$dest" ]]; then
     mkdir -p "$keep"
     cp clean_run.log "$keep/"
     # logs, manifests and check results; the CSV and .npy outputs can be regenerated
-    for d in results/role5/smoke_*; do
+    for d in results/role5/smoke_* results/role5/elliptic_*; do
         [[ -d "$d" ]] || continue
         cp -R "$d" "$keep/"
     done

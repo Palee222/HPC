@@ -67,6 +67,7 @@ pipeline() {
         echo "python: $(python3 --version 2>&1)"
         echo "numpy: $(python3 -c 'import numpy; print(numpy.__version__)')"
         echo "slurm_job_id: ${SLURM_JOB_ID:-none}"
+        echo "ompi_mca: pml=${OMPI_MCA_pml:-default} btl=${OMPI_MCA_btl:-default}"
         echo "slurm_nodelist: ${SLURM_JOB_NODELIST:-none}"
         echo "mode: $mode"
         echo "ranks: $ranks"

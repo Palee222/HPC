@@ -188,6 +188,13 @@ ranks and threads back from Slurm, so changing `--ntasks` or
 `--cpus-per-task` at submit time is enough. `MODE=openmp` runs one process
 with all the CPUs instead. Results go to `results/role5/job_<id>_<mode>/`.
 
+`modules.sh` also sets the cluster admin's fix for segfaults in multi-node
+MPI jobs (`OMPI_MCA_pml=ob1`, `OMPI_MCA_btl=self,vader,tcp`), which has to be
+in place before `srun`. Slurm can report a job as COMPLETED when one step
+failed, so check the steps too:
+`sacct -j JOBID --format=JobID,JobName,State,ExitCode`. The Role 5 jobs run
+under `set -euo pipefail`, so a failed step fails the job.
+
 `ROLE5/launch.sh RANKS THREADS PROGRAM ARGS...` is the launcher the pipeline
 uses: `srun` with one task per rank and cores bound inside Slurm, `mpiexec`
 outside it, and the same `OMP_*` placement as `ROLE3/run_benchmarks.sh`. It
