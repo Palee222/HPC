@@ -219,21 +219,32 @@ Proposed, not changed:
    train-period mean/std are fitted would keep scaling under the same policy
    for all 176 inputs. Role 4 decides the treatment (for example whether
    heavy-tailed counts get a log first).
-3. **Recorded reference checksum (Role 2).** It comes from an Apple M3
-   laptop. On x86 GCC the last bits of PageRank may differ (Role 2's own
-   note), so `--elliptic` prints MATCH or DIFFERENT for it but does not fail.
-   Parity with the same run's reference is what the pipeline enforces. The
-   first SciTech run of `pipeline.sbatch` will show which one it is.
+3. **Recorded reference checksum (Role 2).** Checked on the real data
+   ([`results/role5/elliptic_reference_platforms.txt`](../results/role5/elliptic_reference_platforms.txt)):
+   on an Apple Silicon Mac `graphfeat` reproduces the recorded `464557e0…`
+   exactly. GCC 13 on Linux gives `567d92a7…`; only `pagerank` differs, by at
+   most 6.0e-14, so parity holds. Recording one checksum per platform, or
+   treating `tests/compare.py` as the check, would avoid confusion on SciTech.
 4. **`data/split_data.py` (Role 1)** checks for exactly 203,769 rows, so the
    smoke test writes Role 1's output format directly instead of calling it.
    That is fine for Elliptic; it only matters for synthetic data.
+
+## Results on the real dataset
+
+Full Elliptic run in the container from a fresh clone
+([`results/role5/clean_run_d56262f8ce9c/`](../results/role5/clean_run_d56262f8ce9c/clean_run.log)):
+raw checksums and Role 1's validation pass; all data, feature and tensor
+checks pass (203,769 nodes, 234,355 edges, 49 steps); OpenMP (8 threads) and
+MPI (4 ranks × 2 threads) both match the reference with a PageRank difference
+of 0; both give the same tensor (sha256 `07ea5e80…`); and Role 4's loader and
+GCN take the 176-wide input (labeled train/val/test 29,894 / 7,829 / 8,841).
 
 ## Limitations
 
 - The smoke test uses synthetic data with random labels. It shows that the
   pieces fit together. It says nothing about fraud detection.
-- No Elliptic run or SciTech job is recorded here yet. The raw CSVs are not in
-  the repository, and the cluster jobs above have not been submitted. The
-  commands are ready, and the first runs should be added to `results/role5/`.
+- The real-data runs above were in a container on a laptop, not on SciTech.
+  The Slurm jobs are ready but have not been submitted yet, so there are no
+  cluster logs in `results/role5/` yet.
 - The release tag is created after the merge to `main`, so it points at the
   merged commit (`release.py release` refuses a dirty tree).

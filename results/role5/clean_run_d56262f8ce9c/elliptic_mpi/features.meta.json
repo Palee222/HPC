@@ -1,0 +1,31 @@
+{
+  "feature_contract_version": "role2-v1",
+  "implementation": "mpi+openmp",
+  "mpi_ranks": 4,
+  "omp_threads_per_rank": 2,
+  "n_nodes": 203769,
+  "n_time_steps": 49,
+  "mapping_rows": 203769,
+  "edges_read": 234355,
+  "cross_step_dropped": 0,
+  "self_loops_dropped": 0,
+  "duplicates_dropped": 0,
+  "directed_edges": 234355,
+  "undirected_edges": 234355,
+  "pagerank_damping": 0.84999999999999998,
+  "pagerank_iterations": 200,
+  "pagerank_final_l1_delta": 2.326969e-17,
+  "peak_rss_mib": 39.3,
+  "timings_sec": {
+    "load_and_broadcast_graph": 0.325648,
+    "degrees": 0.004814,
+    "neighbor_degree": 0.006596,
+    "two_hop": 0.015667,
+    "triangles": 0.009548,
+    "components": 0.000826,
+    "pagerank": 0.118203,
+    "mpi_reduce_results": 0.154893,
+    "write_csv": 0.106187,
+    "total": 0.700884
+  }
+}

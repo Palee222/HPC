@@ -57,7 +57,9 @@ sbatch slurm/role2_reference.sbatch      # 1 core, 3 repetitions, byte-identical
 
 Output in `results/role2/job_<id>/`. The laptop reference has SHA-256
 `464557e0…0aed` (`results/role2/elliptic_graph_features.sha256`). Another
-compiler may change the last bits of PageRank; `tests/compare.py` decides parity.
+compiler may change the last bits of PageRank; `tests/compare.py` decides parity
+(on Linux GCC 13 the hash is `567d92a7…`, max PageRank difference 6.0e-14, see
+`results/role5/elliptic_reference_platforms.txt`).
 
 ## 3. OpenMP / MPI / hybrid scaling (Role 3, [`ROLE3/README.md`](ROLE3/README.md))
 

@@ -1,0 +1,1 @@
+DIFFERENT: reference sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f, recorded 464557e0af40e7688d33ba13643c19fc96ae6c345aaa69287babf3c7f40d0aed (compiler/platform, see slurm/role2_reference.sbatch)
