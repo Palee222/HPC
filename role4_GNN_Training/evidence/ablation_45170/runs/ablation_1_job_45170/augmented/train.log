@@ -1,0 +1,87 @@
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      fortran
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      fortran
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+{"nodes": 203769, "labeled": [29894, 7829, 8841], "rank_count": 1, "batch": 384, "split_policy": "role1", "host": "fortran"}
+{"rank": 0, "host": "fortran", "visible_gpu": "0"}
+{"epoch": 1, "loss": 0.4222208545966582, "validation_f1": 0.3611491108071135, "threshold": 0.5, "epoch_seconds": 2.5760643128305674, "mpi_gradient_seconds": 0.028356160037219524, "gpu_peak_mib": 84.421875}
+{"epoch": 2, "loss": 0.25140110703257773, "validation_f1": 0.4480823199251637, "threshold": 0.6000000000000001, "epoch_seconds": 1.8044026270508766, "mpi_gradient_seconds": 0.026280753314495087, "gpu_peak_mib": 84.6240234375}
+{"epoch": 3, "loss": 0.22174064408649097, "validation_f1": 0.4555984555984557, "threshold": 0.3, "epoch_seconds": 1.813024283386767, "mpi_gradient_seconds": 0.026551869697868824, "gpu_peak_mib": 87.4599609375}
+{"epoch": 4, "loss": 0.20634983828315487, "validation_f1": 0.4875776397515529, "threshold": 0.4, "epoch_seconds": 1.8166557447984815, "mpi_gradient_seconds": 0.026432346552610397, "gpu_peak_mib": 87.6982421875}
+{"epoch": 5, "loss": 0.18943717862878526, "validation_f1": 0.4556711243189698, "threshold": 0.35000000000000003, "epoch_seconds": 1.8055777065455914, "mpi_gradient_seconds": 0.026257477700710297, "gpu_peak_mib": 87.6982421875}
+{"epoch": 6, "loss": 0.1809124116386686, "validation_f1": 0.5093632958801498, "threshold": 0.5, "epoch_seconds": 1.8142691878601909, "mpi_gradient_seconds": 0.026627748273313046, "gpu_peak_mib": 87.6982421875}
+{"epoch": 7, "loss": 0.16969122118377067, "validation_f1": 0.5587044534412955, "threshold": 0.5, "epoch_seconds": 1.8131079683080316, "mpi_gradient_seconds": 0.02660797256976366, "gpu_peak_mib": 87.6982421875}
+{"epoch": 8, "loss": 0.16089599831150725, "validation_f1": 0.48617176128093154, "threshold": 0.3, "epoch_seconds": 1.836734159849584, "mpi_gradient_seconds": 0.02689971774816513, "gpu_peak_mib": 87.6982421875}
+{"epoch": 9, "loss": 0.15616663371200684, "validation_f1": 0.47691408533021623, "threshold": 0.25, "epoch_seconds": 1.8088583387434483, "mpi_gradient_seconds": 0.02673026081174612, "gpu_peak_mib": 87.6982421875}
+{"epoch": 10, "loss": 0.15028096241997435, "validation_f1": 0.5824847250509165, "threshold": 0.7000000000000001, "epoch_seconds": 1.8074834262952209, "mpi_gradient_seconds": 0.02668175008147955, "gpu_peak_mib": 87.6982421875}
+{"epoch": 11, "loss": 0.14987582219885542, "validation_f1": 0.6048442906574394, "threshold": 0.7500000000000001, "epoch_seconds": 1.8063261210918427, "mpi_gradient_seconds": 0.026535646989941597, "gpu_peak_mib": 87.6982421875}
+{"epoch": 12, "loss": 0.14322096264207518, "validation_f1": 0.6005586592178772, "threshold": 0.5, "epoch_seconds": 1.8156758742406964, "mpi_gradient_seconds": 0.026666466146707535, "gpu_peak_mib": 87.6982421875}
+{"epoch": 13, "loss": 0.13276139811261908, "validation_f1": 0.5973025048169557, "threshold": 0.35000000000000003, "epoch_seconds": 1.8069203542545438, "mpi_gradient_seconds": 0.02673633210361004, "gpu_peak_mib": 87.6982421875}
+{"epoch": 14, "loss": 0.13418605362440084, "validation_f1": 0.6133879781420766, "threshold": 0.45, "epoch_seconds": 1.8174713104963303, "mpi_gradient_seconds": 0.02648535929620266, "gpu_peak_mib": 87.6982421875}
+{"epoch": 15, "loss": 0.12900441691472933, "validation_f1": 0.5698554714384033, "threshold": 0.25, "epoch_seconds": 1.830318690277636, "mpi_gradient_seconds": 0.02669809479266405, "gpu_peak_mib": 87.6982421875}
+{"epoch": 16, "loss": 0.1276901327557378, "validation_f1": 0.5810200129115558, "threshold": 0.6000000000000001, "epoch_seconds": 1.8128524692729115, "mpi_gradient_seconds": 0.026764478534460068, "gpu_peak_mib": 87.6982421875}
+{"epoch": 17, "loss": 0.12465128554152204, "validation_f1": 0.5955826351865956, "threshold": 0.4, "epoch_seconds": 1.8132751872763038, "mpi_gradient_seconds": 0.026960081420838833, "gpu_peak_mib": 87.6982421875}
+{"epoch": 18, "loss": 0.12354119315549925, "validation_f1": 0.5895357406042742, "threshold": 0.5, "epoch_seconds": 1.8139609955251217, "mpi_gradient_seconds": 0.0267607094720006, "gpu_peak_mib": 87.6982421875}
+{"epoch": 19, "loss": 0.11861708827994087, "validation_f1": 0.5128960943257185, "threshold": 0.45, "epoch_seconds": 1.8083416679874063, "mpi_gradient_seconds": 0.02667004708200693, "gpu_peak_mib": 87.6982421875}
+{"epoch": 20, "loss": 0.11300746037007926, "validation_f1": 0.5773366418527709, "threshold": 0.4, "epoch_seconds": 1.8005558578297496, "mpi_gradient_seconds": 0.026646201498806477, "gpu_peak_mib": 87.6982421875}
+{"epoch": 21, "loss": 0.11781136410964, "validation_f1": 0.5741007194244605, "threshold": 0.4, "epoch_seconds": 1.8177023036405444, "mpi_gradient_seconds": 0.026682507246732712, "gpu_peak_mib": 87.6982421875}
+{"epoch": 22, "loss": 0.11315939328693725, "validation_f1": 0.5862573099415204, "threshold": 0.6500000000000001, "epoch_seconds": 1.809580092318356, "mpi_gradient_seconds": 0.026717329397797585, "gpu_peak_mib": 87.6982421875}
+{"epoch": 23, "loss": 0.10711728791137795, "validation_f1": 0.5594713656387665, "threshold": 0.25, "epoch_seconds": 1.807768514379859, "mpi_gradient_seconds": 0.026786983013153076, "gpu_peak_mib": 87.6982421875}
+{"epoch": 24, "loss": 0.11045147188298114, "validation_f1": 0.5928057553956834, "threshold": 0.4, "epoch_seconds": 1.8159466311335564, "mpi_gradient_seconds": 0.02681828662753105, "gpu_peak_mib": 87.6982421875}
+{"epoch": 25, "loss": 0.11248330742894828, "validation_f1": 0.5963302752293578, "threshold": 0.35000000000000003, "epoch_seconds": 1.8437061738222837, "mpi_gradient_seconds": 0.027333890087902546, "gpu_peak_mib": 87.6982421875}
+{"epoch": 26, "loss": 0.10688726565280518, "validation_f1": 0.581209031318281, "threshold": 0.45, "epoch_seconds": 1.8128644451498985, "mpi_gradient_seconds": 0.02697499841451645, "gpu_peak_mib": 87.6982421875}
+{"epoch": 27, "loss": 0.1034153298317612, "validation_f1": 0.5951704545454545, "threshold": 0.5, "epoch_seconds": 1.8187211761251092, "mpi_gradient_seconds": 0.027173370122909546, "gpu_peak_mib": 87.6982421875}
+{"epoch": 28, "loss": 0.10393668570882314, "validation_f1": 0.6343679031037093, "threshold": 0.6000000000000001, "epoch_seconds": 1.8156652161851525, "mpi_gradient_seconds": 0.02690980862826109, "gpu_peak_mib": 87.6982421875}
+{"epoch": 29, "loss": 0.10361335218533294, "validation_f1": 0.573051948051948, "threshold": 0.35000000000000003, "epoch_seconds": 1.831055197864771, "mpi_gradient_seconds": 0.027179330587387085, "gpu_peak_mib": 87.6982421875}
+{"epoch": 30, "loss": 0.10078659658501675, "validation_f1": 0.6267605633802817, "threshold": 0.25, "epoch_seconds": 1.7874175757169724, "mpi_gradient_seconds": 0.02649962343275547, "gpu_peak_mib": 87.6982421875}
+{"epoch": 31, "loss": 0.09811465669568482, "validation_f1": 0.5871271585557298, "threshold": 0.25, "epoch_seconds": 1.829860594123602, "mpi_gradient_seconds": 0.027165432460606098, "gpu_peak_mib": 87.6982421875}
+{"epoch": 32, "loss": 0.10076027987645818, "validation_f1": 0.5779685264663806, "threshold": 0.35000000000000003, "epoch_seconds": 1.81566724460572, "mpi_gradient_seconds": 0.02675341349095106, "gpu_peak_mib": 87.6982421875}
+{"epoch": 33, "loss": 0.0942585299444663, "validation_f1": 0.5898959881129272, "threshold": 0.25, "epoch_seconds": 1.8035994302481413, "mpi_gradient_seconds": 0.026710395701229572, "gpu_peak_mib": 87.6982421875}
+{"epoch": 34, "loss": 0.09602171414858335, "validation_f1": 0.5940752602081665, "threshold": 0.4, "epoch_seconds": 1.8254286404699087, "mpi_gradient_seconds": 0.026999925263226032, "gpu_peak_mib": 87.6982421875}
+{"epoch": 35, "loss": 0.09593571166132951, "validation_f1": 0.6034874905231236, "threshold": 0.3, "epoch_seconds": 1.8235032754018903, "mpi_gradient_seconds": 0.02682894840836525, "gpu_peak_mib": 87.6982421875}
+{"epoch": 36, "loss": 0.09286298675390033, "validation_f1": 0.5859375, "threshold": 0.4, "epoch_seconds": 1.831703876145184, "mpi_gradient_seconds": 0.02721093874424696, "gpu_peak_mib": 87.6982421875}
+{"epoch": 37, "loss": 0.09456090338818439, "validation_f1": 0.5900383141762452, "threshold": 0.45, "epoch_seconds": 1.807467494159937, "mpi_gradient_seconds": 0.026714591309428215, "gpu_peak_mib": 87.6982421875}
+{"epoch": 38, "loss": 0.08787999031218616, "validation_f1": 0.634334103156274, "threshold": 0.35000000000000003, "epoch_seconds": 1.8705022539943457, "mpi_gradient_seconds": 0.026986360549926758, "gpu_peak_mib": 87.6982421875}
+{"epoch": 39, "loss": 0.09180075418833014, "validation_f1": 0.6113914924297044, "threshold": 0.45, "epoch_seconds": 1.810947415418923, "mpi_gradient_seconds": 0.02663995325565338, "gpu_peak_mib": 87.6982421875}
+{"epoch": 40, "loss": 0.09238639633570399, "validation_f1": 0.6393054459352802, "threshold": 0.6500000000000001, "epoch_seconds": 1.818984542042017, "mpi_gradient_seconds": 0.026673576794564724, "gpu_peak_mib": 87.6982421875}
+{"epoch": 41, "loss": 0.08982453553320525, "validation_f1": 0.5804878048780487, "threshold": 0.5, "epoch_seconds": 1.8071057880297303, "mpi_gradient_seconds": 0.026646454818546772, "gpu_peak_mib": 87.6982421875}
+{"epoch": 42, "loss": 0.08555045177216654, "validation_f1": 0.6136363636363636, "threshold": 0.15000000000000002, "epoch_seconds": 1.8111916286870837, "mpi_gradient_seconds": 0.026669546961784363, "gpu_peak_mib": 87.6982421875}
+{"epoch": 43, "loss": 0.08856855981148683, "validation_f1": 0.6114839671886652, "threshold": 0.45, "epoch_seconds": 1.815104452893138, "mpi_gradient_seconds": 0.026791374199092388, "gpu_peak_mib": 87.6982421875}
+{"epoch": 44, "loss": 0.0875037931776666, "validation_f1": 0.6666666666666666, "threshold": 0.7500000000000001, "epoch_seconds": 1.8165266988798976, "mpi_gradient_seconds": 0.0268311919644475, "gpu_peak_mib": 87.6982421875}
+{"epoch": 45, "loss": 0.08672150693737067, "validation_f1": 0.6741741741741742, "threshold": 0.7000000000000001, "epoch_seconds": 1.823827558197081, "mpi_gradient_seconds": 0.02696600928902626, "gpu_peak_mib": 87.6982421875}
+{"epoch": 46, "loss": 0.08463431589982727, "validation_f1": 0.6284367635506677, "threshold": 0.3, "epoch_seconds": 1.8295646086335182, "mpi_gradient_seconds": 0.026914265006780624, "gpu_peak_mib": 87.6982421875}
+{"epoch": 47, "loss": 0.08385939063963951, "validation_f1": 0.6612184249628529, "threshold": 0.6500000000000001, "epoch_seconds": 1.8186464197933674, "mpi_gradient_seconds": 0.02660778257995844, "gpu_peak_mib": 87.6982421875}
+{"epoch": 48, "loss": 0.08409401784082512, "validation_f1": 0.6239892183288409, "threshold": 0.25, "epoch_seconds": 1.8068930665031075, "mpi_gradient_seconds": 0.026849905960261822, "gpu_peak_mib": 87.6982421875}
+{"epoch": 49, "loss": 0.08421554285791014, "validation_f1": 0.5661538461538461, "threshold": 0.7500000000000001, "epoch_seconds": 1.8466241620481014, "mpi_gradient_seconds": 0.027214271016418934, "gpu_peak_mib": 87.6982421875}
+{"epoch": 50, "loss": 0.08533498959301354, "validation_f1": 0.5973416731821736, "threshold": 0.45, "epoch_seconds": 1.8133783610537648, "mpi_gradient_seconds": 0.026755872182548046, "gpu_peak_mib": 87.6982421875}
+{"epoch": 51, "loss": 0.08458145867500987, "validation_f1": 0.6253731343283582, "threshold": 0.45, "epoch_seconds": 1.8281944636255503, "mpi_gradient_seconds": 0.02708564978092909, "gpu_peak_mib": 87.6982421875}
+{"epoch": 52, "loss": 0.07924494471449356, "validation_f1": 0.5597269624573379, "threshold": 0.4, "epoch_seconds": 1.8206397974863648, "mpi_gradient_seconds": 0.026806403882801533, "gpu_peak_mib": 87.6982421875}
+{"epoch": 53, "loss": 0.07874765464818323, "validation_f1": 0.6284805091487669, "threshold": 0.6000000000000001, "epoch_seconds": 1.8163199061527848, "mpi_gradient_seconds": 0.026755223982036114, "gpu_peak_mib": 87.6982421875}
+{"epoch": 54, "loss": 0.07976662778815666, "validation_f1": 0.5852842809364548, "threshold": 0.45, "epoch_seconds": 1.814373773522675, "mpi_gradient_seconds": 0.026993761770427227, "gpu_peak_mib": 87.6982421875}
+{"epoch": 55, "loss": 0.07675666976478193, "validation_f1": 0.6197398622800306, "threshold": 0.45, "epoch_seconds": 1.816712993197143, "mpi_gradient_seconds": 0.026905400678515434, "gpu_peak_mib": 87.6982421875}
+{"epoch": 56, "loss": 0.07614253451684852, "validation_f1": 0.6614296936370777, "threshold": 0.6000000000000001, "epoch_seconds": 1.8165062107145786, "mpi_gradient_seconds": 0.02695247996598482, "gpu_peak_mib": 87.6982421875}
+{"epoch": 57, "loss": 0.08049376778207816, "validation_f1": 0.6209677419354839, "threshold": 0.45, "epoch_seconds": 1.8361637340858579, "mpi_gradient_seconds": 0.02696156222373247, "gpu_peak_mib": 87.6982421875}
+{"epoch": 58, "loss": 0.08513460332503567, "validation_f1": 0.6278884462151395, "threshold": 0.25, "epoch_seconds": 1.8121324609965086, "mpi_gradient_seconds": 0.02678203210234642, "gpu_peak_mib": 87.6982421875}
+{"epoch": 59, "loss": 0.08067907717127304, "validation_f1": 0.5611285266457681, "threshold": 0.4, "epoch_seconds": 1.8157023442909122, "mpi_gradient_seconds": 0.02674789633601904, "gpu_peak_mib": 87.6982421875}
+{"epoch": 60, "loss": 0.07899134828672781, "validation_f1": 0.5941485371342836, "threshold": 0.35000000000000003, "epoch_seconds": 1.8350635599344969, "mpi_gradient_seconds": 0.02681110706180334, "gpu_peak_mib": 87.6982421875}
+{"experiment": {"variant": "augmented", "input_width": 176, "parameter_count": 19778, "structural_tensor_sha256": "8d9f9d48a2d1d3ed22bf0c48d9f1831732c29ce2babb43f17ad40cf39f319d79", "structural_manifest": {"schema_version": 1, "feature_contract": "role2-v1", "shape": [203769, 11], "dtype": "float64", "normalization": "raw", "feature_names": ["in_degree", "out_degree", "total_degree", "undirected_degree", "nbr_deg_mean", "nbr_deg_max", "two_hop_reach", "triangles", "clustering", "component_size", "pagerank"], "code_commit": null, "adapter_sha256": "638fead606a238910157dca60174e38a1e254ffe67633dbc267e542a2628b729", "tensor_sha256": "8d9f9d48a2d1d3ed22bf0c48d9f1831732c29ce2babb43f17ad40cf39f319d79", "feature_csv_sha256": "567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f", "input_sha256": {"transaction_mapping.csv": "3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df", "node_edges.csv": "cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c"}, "generation_command": "python3 role4_GNN_Training/src/structural_features.py --root . --features-csv role4_GNN_Training/artifacts/features/graph_features.csv --output role4_GNN_Training/artifacts/features/structural.npz"}, "split_policy": "role1", "smoke": false, "trainer_sha256": "f3f1383d2ea6cbe26545b07953305c43e3ac80392b21010c2366072e794db390", "split_sha256": "08b2a69b76a0c39011311d1d21d286af0c8ed9bdceca1f81b8f0738fabc43918"}, "test": {"tp": 128, "tn": 8386, "fp": 47, "fn": 280, "precision": 0.7314285714285714, "recall": 0.3137254901960784, "f1": 0.4391080617495712, "support_illicit": 408, "support_licit": 8433}, "best_epoch": 45, "threshold": 0.7000000000000001, "split_counts": [136265, 30680, 36824], "labeled_counts": [29894, 7829, 8841], "mpi_ranks": 1, "host": "fortran", "torch_version": "2.10.0+cu128", "seed": 42, "data_sha256": {"data/transaction_mapping.csv": "3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df", "data/node_labels.csv": "caf43e722e7034903ea830fc0b32001c13ef31385ddf1f1ea05228a476829d94", "data/node_edges.csv": "cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c", "elliptic_bitcoin_dataset/elliptic_txs_features.csv": "fd7f83573443c9e302e371d3f110e3b6224160f5d1ed8a287757936127800ff0"}}

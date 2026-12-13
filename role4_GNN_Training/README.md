@@ -2,6 +2,12 @@
 
 Start here to inspect Sergio's GNN work. All commands below run from the repository root.
 
+The completed original-versus-enhanced comparison from job 45170 is in [evidence/ablation_45170](evidence/ablation_45170/README.md), including the verified download archive, source snapshot, checkpoints, and raw logs. Illicit F1 was 47.41% for original features and 43.91% with 11 added structural features, a decrease of 3.50 percentage points for seed 42.
+
+Structural-feature preparation and paired training are available. Follow [the augmentation instructions](docs/AUGMENTATION.md) to generate the validated 11-column tensor and submit a fresh original-versus-augmented comparison on one GPU.
+
+Role 5's `.npy` plus JSON sidecar is supported directly through `STRUCTURAL_TENSOR` in Slurm or `--graph-features` in Python. The loader verifies its mapping checksum against the current dataset. The existing Role 4 `.npz` format is also supported.
+
 | Location | Contents |
 |---|---|
 | `src/` | Current training program and GPU/MPI probe |
@@ -53,7 +59,7 @@ The archive checksum was verified before extraction. The snapshot identifies sou
 
 ## Limits relevant to reporting
 
-- Four-layer original-feature GNN, one seed per configuration. Two-layer and augmented-feature comparisons remain outstanding.
+- Recorded evidence covers the four-layer original-feature GNN across layouts and the one-GPU original-versus-enhanced comparison, with one seed per experiment. Two-layer comparison and repeated-seed results remain outstanding.
 - Total job durations include setup and evaluation, and early stopping produced different epoch counts. Hardware also differs across layouts.
 - Sampling depends on MPI world size. Rank-local weighted losses are averaged with different class-weight denominators. These implementation choices affect comparisons across GPU counts and still require correction and verification.
 - MPI gradients pass through CPU buffers. Equal seed-node counts can produce unequal sampled graph workloads.

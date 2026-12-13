@@ -1,0 +1,49 @@
+Bootstrap: docker
+From: {{ python_base }}
+
+%arguments
+    python_base=python:3.11-bookworm
+
+%post
+    set -eu
+    # The full Bookworm base supplies the build tools without running dpkg here.
+    for tool in gcc make curl; do
+        command -v "$tool" >/dev/null || {
+            echo "The Python base image must provide $tool." >&2
+            exit 1
+        }
+    done
+
+    # Match the candidate host Open MPI module. Verify interoperability in Slurm.
+    workdir="$(mktemp -d)"
+    cd "$workdir"
+    curl -fsSLO https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.6.tar.gz
+    echo '44da277b8cdc234e71c62473305a09d63f4dcca292ca40335aab7c4bf0e6a566  openmpi-4.1.6.tar.gz' | sha256sum -c -
+    # The cluster's root-mapped namespace cannot restore archived user IDs.
+    tar --no-same-owner -xzf openmpi-4.1.6.tar.gz
+    cd openmpi-4.1.6
+    ./configure --prefix=/opt/openmpi --disable-mpi-fortran
+    make -j 4
+    make install
+    printf '/opt/openmpi/lib\n' > /etc/ld.so.conf.d/role4-openmpi.conf
+    ldconfig
+    cd /
+    rm -rf "$workdir"
+
+    python -m pip install --no-cache-dir 'numpy==2.2.6'
+    python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 'torch==2.10.0+cu128'
+    MPI4PY_BUILD_MPICC=/opt/openmpi/bin/mpicc \
+        python -m pip install --no-cache-dir --no-binary=mpi4py 'mpi4py==4.1.2'
+    python -m pip check
+    mkdir -p /opt/role4
+    python -m pip freeze > /opt/role4/python-packages.txt
+
+%environment
+    export PATH="/opt/openmpi/bin:/usr/local/bin:$PATH"
+    export PYTHONNOUSERSITE=1
+    export PYTHONUNBUFFERED=1
+
+%test
+    set -eu
+    python -c 'import numpy, torch, mpi4py; mpi4py.rc.initialize = False; from mpi4py import MPI; assert torch.version.cuda == "12.8"; print(torch.__version__, numpy.__version__, mpi4py.__version__, MPI.Get_library_version())'
+    /opt/openmpi/bin/ompi_info --version

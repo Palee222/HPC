@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from structural_features import load as load_structural, manifest_path
 
 try:
     import torch
@@ -23,7 +24,7 @@ except ImportError as exc:
     raise SystemExit("PyTorch is required; see role4_GNN_Training/README.md") from exc
 
 
-def read_data(root, policy):
+def read_data(root, policy, structural_tensor=None):
     root = Path(root)
     mapping = list(csv.DictReader((root / "data/transaction_mapping.csv").open(newline="")))
     n = len(mapping)
@@ -88,6 +89,9 @@ def read_data(root, policy):
         neighbors[u].add(v)
         neighbors[v].add(u)
     neighbors = [np.asarray(sorted(a), dtype=np.int32) for a in neighbors]
+    if structural_tensor:
+        structural, _ = load_structural(root, structural_tensor, steps)
+        x = np.concatenate((x, structural.astype(np.float32)), axis=1)
     # Train-only statistics prevent validation/test distribution leakage.
     mu = x[split == 0].mean(axis=0)
     sd = x[split == 0].std(axis=0)
@@ -202,6 +206,8 @@ def main():
     ap.add_argument("--dropout", type=float, default=.3)
     ap.add_argument("--lr", type=float, default=.001)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--structural-tensor", "--graph-features", dest="structural_tensor",
+                    help="Role 5 .npy + .json or Role 4 .npz + .manifest.json")
     ap.add_argument("--smoke", action="store_true", help="one epoch and at most two global batches")
     a = ap.parse_args()
     try:
@@ -230,8 +236,15 @@ def main():
     if rank == 0:
         out.mkdir(parents=True, exist_ok=True)
     if comm: comm.Barrier()
-    x, labels, steps, split, seeds, neighbors, mu, sd = read_data(root, a.split_policy)
+    x, labels, steps, split, seeds, neighbors, mu, sd = read_data(root, a.split_policy, a.structural_tensor)
+    experiment = dict(variant="augmented" if a.structural_tensor else "original", input_width=x.shape[1],
+                      parameter_count=None, structural_tensor_sha256=file_sha256(Path(a.structural_tensor)) if a.structural_tensor else None,
+                      structural_manifest=json.loads(manifest_path(a.structural_tensor).read_text()) if a.structural_tensor else None,
+                      split_policy=a.split_policy, smoke=a.smoke,
+                      trainer_sha256=file_sha256(Path(__file__)),
+                      split_sha256=file_sha256(root / 'data/node_splits.csv') if a.split_policy == 'role1' else None)
     model = GCN(x.shape[1], a.hidden, a.dropout).to(device)
+    experiment["parameter_count"] = sum(p.numel() for p in model.parameters())
     optimizer = torch.optim.Adam(model.parameters(), lr=a.lr)
     weights = np.bincount(labels[seeds[0]], minlength=2).astype(float)
     weights = torch.tensor(weights.sum() / np.maximum(weights, 1), dtype=torch.float32, device=device)
@@ -299,7 +312,7 @@ def main():
             if val_f1 > best + 1e-8:
                 best, stale = val_f1, 0
                 torch.save(dict(model=model.state_dict(), config=vars(a), mean=mu, std=sd,
-                                epoch=epoch, threshold=threshold), out / "best.pt")
+                                epoch=epoch, threshold=threshold, experiment=experiment), out / "best.pt")
             else:
                 stale += 1
             stop = stale >= a.patience
@@ -312,7 +325,7 @@ def main():
         model.load_state_dict(checkpoint["model"])
         actual, prob = predict(model, x, labels, seeds[2][:512] if a.smoke else seeds[2],
                                neighbors, a.fanouts, device)
-        result = dict(test=metrics(actual, (prob >= checkpoint["threshold"]).astype(int)),
+        result = dict(experiment=experiment, test=metrics(actual, (prob >= checkpoint["threshold"]).astype(int)),
                       best_epoch=checkpoint["epoch"], threshold=checkpoint["threshold"],
                       split_counts=np.bincount(split, minlength=3).tolist(),
                       labeled_counts=[len(v) for v in seeds],
