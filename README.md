@@ -43,7 +43,7 @@ raw Elliptic CSVs ──▶ Role 1: validate, map IDs, chronological splits
 | 2 · Sequential graph algorithms | Nikoloz | feature spec, C reference, golden fixtures, complexity | [`docs/feature_spec.md`](docs/feature_spec.md), [`src/reference/`](src/reference/README.md) | ✅ merged |
 | 3 · OpenMP / MPI & CPU performance | Laura | parallel versions, scaling benchmarks, plots | [`ROLE3/`](ROLE3/README.md) | ✅ on `main`, parity checked by Role 2 |
 | 4 · GNN & model experiments | Sergio | two-layer GNN, training, distributed runs | — | ⏳ in progress |
-| 5 · Interfaces & pipeline | Owen | environment, validators, job templates, end-to-end run | — | ⏳ in progress |
+| 5 · Interfaces & pipeline | Owen | environment, validators, job templates, end-to-end run | [`ROLE5/`](ROLE5/README.md) | ✅ ready for review (Gate E) |
 | 6 · Evidence & report | Hari | provenance checks, figures, report, slides | — | ⏳ in progress |
 
 ## Repository layout
@@ -53,6 +53,7 @@ data/            Role 1: dataset validation, ID mapping, splits, evaluation
 docs/            feature specification (and later the report and EuroHPC plan)
 src/reference/   Role 2: sequential C reference (graphfeat)
 ROLE3/           Role 3: OpenMP and MPI versions, benchmark scripts, plots
+ROLE5/           Role 5: pipeline, interface checks, adapter, job templates, release manifest
 fixtures/        small hand-checked graphs with expected outputs
 tests/           test suite, Python oracle, parity checker, graph generator
 slurm/           Slurm job scripts
@@ -106,6 +107,15 @@ against the reference with:
 
 ```bash
 python3 tests/compare.py results/role2/graph_features.csv your_output.csv
+```
+
+**6. Whole pipeline in one command** (Role 5): build, every interface check,
+features, parity and the model tensor. See [`ROLE5/README.md`](ROLE5/README.md).
+
+```bash
+make && make test
+bash ROLE5/smoke_test.sh                     # synthetic graph, no data needed
+bash ROLE5/pipeline.sh --raw "$ELLIPTIC_DATA_DIR" --elliptic --mode openmp --threads 8
 ```
 
 ## Key results so far
