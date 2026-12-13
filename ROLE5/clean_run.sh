@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Clean-run check: fresh clone of the committed code, build, all tests, smoke test.
+#
+#   docker build -t hpc-pipeline ROLE5/env
+#   docker run --rm -v "$PWD:/src:ro" -v "$PWD/results/role5:/out" hpc-pipeline \
+#       bash /src/ROLE5/clean_run.sh /src /out
+#
+# Only committed files are used (git clone), so a passing run shows that a
+# fresh checkout works, not just this working copy. Works on any Linux machine
+# with the tools in ROLE5/env/Dockerfile.
+set -euo pipefail
+src="${1:?usage: clean_run.sh REPO [OUT_DIR]}"
+dest="${2:-}"
+work="$(mktemp -d)"
+
+# the mounted repo belongs to another user, which git refuses by default
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
+git clone --quiet "$src" "$work/repo"
+cd "$work/repo"
+commit="$(git rev-parse HEAD)"
+
+clean_run() {
+    echo "date: $(date -u +%FT%TZ)"
+    echo "commit: $commit ($(git rev-parse --abbrev-ref HEAD))"
+    echo "os: $(uname -srm)"
+    [[ -r /etc/os-release ]] && grep PRETTY_NAME /etc/os-release
+    echo "cc: $(cc --version | head -1)"
+    echo "mpicc: $(mpicc --version 2>/dev/null | head -1 || echo none)"
+    echo "mpiexec: $(mpiexec --version 2>/dev/null | head -1 || echo none)"
+    echo "python: $(python3 --version 2>&1)"
+    [[ -r /opt/env/pip-freeze.txt ]] && sed 's/^/pip: /' /opt/env/pip-freeze.txt
+    echo "nproc: $(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+
+    echo; echo "## make"
+    make all
+    echo; echo "## make test"
+    make test
+    echo; echo "## smoke test"
+    bash ROLE5/smoke_test.sh
+    echo
+    echo "CLEAN RUN PASSED: $commit"
+}
+
+clean_run 2>&1 | tee clean_run.log
+status="${PIPESTATUS[0]}"
+
+if [[ -n "$dest" ]]; then
+    keep="$dest/clean_run_${commit:0:12}"
+    mkdir -p "$keep"
+    cp clean_run.log "$keep/"
+    # logs, manifests and check results; the CSV and .npy outputs can be regenerated
+    for d in results/role5/smoke_*; do
+        [[ -d "$d" ]] || continue
+        cp -R "$d" "$keep/"
+    done
+    find "$keep" \( -name '*.csv' -o -name '*.npy' \) -delete
+    echo "copied logs to $keep"
+fi
+exit "$status"
