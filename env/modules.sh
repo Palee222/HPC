@@ -6,10 +6,18 @@
 # ROLE3/role3_bench.sbatch already load. So the reference, OpenMP and MPI
 # programs are all built by one compiler with one MPI. Role 4's GNN jobs keep
 # OpenMPI/4.1.6-GCC-13.2.0, which matches the Open MPI inside their container.
-# Override MPI_MODULE if `module avail OpenMPI` shows other names.
+# Both modules were checked on rust with `module avail` (EESSI 2023.06 stack).
+# SciPy-bundle gives Python 3.11.3 and numpy 1.25.1 on the same GCC 12.3.0;
+# the system python3 on SciTech has no numpy.
 MPI_MODULE="${MPI_MODULE:-OpenMPI/4.1.5-GCC-12.3.0}"
-PYTHON_MODULE="${PYTHON_MODULE:-}"
+PYTHON_MODULE="${PYTHON_MODULE:-SciPy-bundle/2023.07-gfbf-2023a}"
 
+# `module` only exists in login shells on SciTech; set Lmod up if a batch job lacks it
+if ! type module >/dev/null 2>&1 && [[ -r /etc/profile ]]; then
+    set +u
+    source /etc/profile
+    set -u
+fi
 if type module >/dev/null 2>&1; then
     module load "$MPI_MODULE"
     [[ -z "$PYTHON_MODULE" ]] || module load "$PYTHON_MODULE"

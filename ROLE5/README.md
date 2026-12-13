@@ -154,7 +154,7 @@ above is the command for that entry; how the audit uses it is Role 6's call.
 |---|---|---|
 | Python packages | numpy 2.2.6, pytest 8.3.5, matplotlib 3.10.8; torch 2.10.0 (CPU) for the model step | `env/requirements*.txt` |
 | Local/CI build | Ubuntu 24.04, GCC 13, Open MPI 4.1.6, Python 3.12 | `env/Dockerfile` |
-| Cluster (C programs) | `OpenMPI/4.1.5-GCC-12.3.0` (loads GCC 12.3.0), `SLURM_MPI_TYPE=pmix`, admin's `OMPI_MCA_*` fix | `env/modules.sh` |
+| Cluster (C programs) | `OpenMPI/4.1.5-GCC-12.3.0` (GCC 12.3.0), `SciPy-bundle/2023.07-gfbf-2023a` (Python 3.11.3, numpy 1.25.1), `SLURM_MPI_TYPE=pmix`, admin's `OMPI_MCA_*` fix | `env/modules.sh` |
 | GNN training | Role 4's Apptainer image (Python 3.11, torch 2.10.0+cu128, mpi4py 4.1.2) | `role4_GNN_Training/container/` |
 
 numpy and torch match Role 4's image. The cluster toolchain is the one in the
@@ -211,8 +211,8 @@ Proposed, not changed:
    `slurm/role2_reference.sbatch` and `ROLE3/role3_bench.sbatch`). Role 3's job
    takes `MPI_MODULE` from the caller, so it should be given this module and
    not a GCC 13 one, which would swap the compiler under it. Role 4 stays on
-   `OpenMPI/4.1.6-GCC-13.2.0` for its container. Someone with SciTech access
-   should confirm both with `module avail OpenMPI`.
+   `OpenMPI/4.1.6-GCC-13.2.0` for its container. Both exist on SciTech
+   (`module avail` on rust, EESSI 2023.06 stack).
 2. **Feature input in `train.py` (Role 4).** There is no option to read the
    graph features yet. A small `--graph-features PATH` that calls
    `load_graph_features` and appends the columns to `x` *before* the

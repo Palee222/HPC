@@ -14,7 +14,7 @@ python3 ROLE5/release.py check ROLE5/release/MANIFEST.json   # every file matche
 
 | What | Version | File |
 |---|---|---|
-| Cluster modules (C programs) | `OpenMPI/4.1.5-GCC-12.3.0` (GCC 12.3.0), `SLURM_MPI_TYPE=pmix`, `OMPI_MCA_pml=ob1`, `OMPI_MCA_btl=self,vader,tcp` | `env/modules.sh` |
+| Cluster modules (C programs) | `OpenMPI/4.1.5-GCC-12.3.0` (GCC 12.3.0), `SciPy-bundle/2023.07-gfbf-2023a` (Python 3.11.3, numpy 1.25.1), `SLURM_MPI_TYPE=pmix`, `OMPI_MCA_pml=ob1`, `OMPI_MCA_btl=self,vader,tcp` | `env/modules.sh` |
 | Cluster modules (GNN) | `OpenMPI/4.1.6-GCC-13.2.0` + Apptainer image (Python 3.11, torch 2.10.0+cu128, mpi4py 4.1.2, numpy 2.2.6) | `role4_GNN_Training/container/training.def` |
 | Python packages | numpy 2.2.6, pytest 8.3.5, matplotlib 3.10.8 (+ torch 2.10.0 CPU for the model check) | `env/requirements*.txt` |
 | Compiler flags | `-O2 -std=c11 -Wall -Wextra -Wpedantic`, OpenMP `-fopenmp`; no `-ffast-math`, no `-march=native` | `src/reference/Makefile`, `ROLE3/Makefile` |
