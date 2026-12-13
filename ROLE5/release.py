@@ -175,16 +175,26 @@ def check(path):
     else:
         raise SystemExit(f"{path}: unknown manifest kind {manifest.get('kind')!r}")
 
+    # the big CSV/.npy outputs are not committed (.gitignore); a run copied into
+    # the repository is checked without them, and every other file must match
+    not_committed = []
     for name, digest in listed.items():
         f = base / name
         if not f.is_file():
-            problems.append(f"missing {name}")
+            if manifest["kind"] == "role5-pipeline-run" and name.endswith((".csv", ".npy")):
+                not_committed.append(name)
+            else:
+                problems.append(f"missing {name}")
         elif sha256(f) != digest:
             problems.append(f"changed {name}")
+    checked = len(listed) - len(not_committed)
     print(f"== {manifest['kind']} {manifest.get('release', manifest.get('run_dir'))}: {len(listed)} files")
     for p in problems:
         print(f"  FAIL  {p}")
-    print(f"{'PASS' if not problems else 'FAIL'}: {len(listed) - len(problems)} of {len(listed)} match")
+    if not_committed:
+        print(f"  note  {len(not_committed)} large outputs not in the repository (regenerate with ROLE5/pipeline.sh): "
+              + ", ".join(not_committed))
+    print(f"{'PASS' if not problems else 'FAIL'}: {checked - len(problems)} of {checked} match")
     return 1 if problems else 0
 
 

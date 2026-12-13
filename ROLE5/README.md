@@ -140,7 +140,14 @@ If it was a different file or row order, the checks say where.
   re-hashes every output of that run and checks its status.
 - **Release**: `python3 ROLE5/release.py check ROLE5/release/MANIFEST.json`
   re-hashes every tracked file listed in the release manifest plus the
-  clean-run log. Exit code 1 on any missing or changed file.
+  clean-run log. Exit code 1 on any missing or changed file. The manifest
+  describes one snapshot (`generated_from_commit`, and the release tag once it
+  exists), so run it on that commit: after later commits it reports the files
+  that changed, and Role 5 regenerates it for the next tag.
+- **Committed runs** (`results/role5/scitech_20261213/job_*/manifest.json`,
+  `clean_run_*/…/manifest.json`): the same `check` command verifies every
+  committed file of the run. The CSV and `.npy` outputs are not in Git, so
+  they are listed as "not in the repository" rather than failing.
 - **Clean run**: `results/role5/clean_run_<commit>/clean_run.log` is a full
   run from a fresh `git clone` (build, all tests, smoke test with OpenMP and
   MPI, negative checks, model step) in the container below.
