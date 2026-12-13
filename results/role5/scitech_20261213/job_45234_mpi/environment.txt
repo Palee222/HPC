@@ -1,0 +1,25 @@
+date: 2026-12-13T04:13:40Z
+host: fortran
+os: Linux 6.17.2-1-pve x86_64
+git_commit: 49933a324b3231024877e8262f4c98a53ec011c5
+git_dirty: no
+command: bash ROLE5/pipeline.sh --mode mpi --data data --elliptic --out results/role5/job_45234_mpi --ranks 4 --threads 4
+compiler: gcc (GCC) 12.3.0
+cflags: -O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)
+openmp_flags: -fopenmp (Makefile default)
+mpi_compiler: gcc (GCC) 12.3.0
+mpi_runtime: mpiexec (OpenRTE) 4.1.5
+python: Python 3.11.3
+numpy: 1.25.1
+slurm_job_id: 45234
+ompi_mca: pml=ob1 btl=self,vader,tcp
+slurm_nodelist: fortran,haskell
+slurm_resources: nodes=2 ntasks=4 cpus_per_task=4 mem_per_node=8192
+modules: GCCcore/12.3.0:GCC/12.3.0:numactl/2.0.16-GCCcore-12.3.0:libxml2/2.11.4-GCCcore-12.3.0:libpciaccess/0.17-GCCcore-12.3.0:hwloc/2.9.1-GCCcore-12.3.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-12.3.0:UCX/1.14.1-GCCcore-12.3.0:libfabric/1.18.0-GCCcore-12.3.0:PMIx/4.2.4-GCCcore-12.3.0:UCC/1.2.0-GCCcore-12.3.0:OpenBLAS/0.3.23-GCC-12.3.0:FlexiBLAS/3.3.1-GCC-12.3.0:FFTW/3.3.10-GCC-12.3.0:gfbf/2023a:Tcl/8.6.13-GCCcore-12.3.0:SQLite/3.42.0-GCCcore-12.3.0:libffi/3.4.4-GCCcore-12.3.0:Python/3.11.3-GCCcore-12.3.0:cffi/1.15.1-GCCcore-12.3.0:cryptography/41.0.1-GCCcore-12.3.0:virtualenv/20.23.1-GCCcore-12.3.0:Python-bundle-PyPI/2023.06-GCCcore-12.3.0:pybind11/2.11.1-GCCcore-12.3.0:OpenMPI/4.1.5-GCC-12.3.0:SciPy-bundle/2023.07-gfbf-2023a
+mode: mpi
+ranks: 4
+threads: 4
+data_dir: data
+elliptic_checks: 1
+mapping_sha256: 3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df
+edges_sha256: cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c

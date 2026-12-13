@@ -12,10 +12,15 @@ macOS 26.6.2 arm64, Apple clang version 21.0.0 (clang-2100.0.123.102)
 Ubuntu 24.04 aarch64 (env/Dockerfile), cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
   sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f
 
+SciTech (rust/fortran, EESSI 2023.06 zen2), gcc (GCC) 12.3.0, Slurm jobs 45233 and 45234
+  sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f
+  same as the Ubuntu container: yes (see results/role5/scitech_20261213/)
+
 python3 tests/compare.py mac_reference.csv linux_reference.csv
   PASS: 203769 rows, max |pagerank diff| = 6.040e-14
 columns whose printed value differs: pagerank in 100896 of 203769 rows; the other 10 columns are identical
 
-The two compilers round the PageRank sums differently in the last bits, as
+Both Linux GCC builds (12.3 on x86-64 SciTech, 13.3 on aarch64) give the same
+file. Apple clang rounds the PageRank sums differently in the last bits, as
 Role 2's note in slurm/role2_reference.sbatch expects. Parity (compare.py,
-1e-9) holds, so the checksum is only reproducible on the same platform.
+1e-9) holds everywhere. On SciTech the expected checksum is 567d92a7...

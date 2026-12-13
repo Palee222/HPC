@@ -222,8 +222,8 @@ Proposed, not changed:
 3. **Recorded reference checksum (Role 2).** Checked on the real data
    ([`results/role5/elliptic_reference_platforms.txt`](../results/role5/elliptic_reference_platforms.txt)):
    on an Apple Silicon Mac `graphfeat` reproduces the recorded `464557e0…`
-   exactly. GCC 13 on Linux gives `567d92a7…`; only `pagerank` differs, by at
-   most 6.0e-14, so parity holds. Recording one checksum per platform, or
+   exactly. GCC on Linux (12.3 on SciTech, 13.3 in the container) gives
+   `567d92a7…`; only `pagerank` differs, by at most 6.0e-14, so parity holds. Recording one checksum per platform, or
    treating `tests/compare.py` as the check, would avoid confusion on SciTech.
 4. **`data/split_data.py` (Role 1)** checks for exactly 203,769 rows, so the
    smoke test writes Role 1's output format directly instead of calling it.
@@ -239,12 +239,29 @@ MPI (4 ranks × 2 threads) both match the reference with a PageRank difference
 of 0; both give the same tensor (sha256 `07ea5e80…`); and Role 4's loader and
 GCN take the 176-wide input (labeled train/val/test 29,894 / 7,829 / 8,841).
 
+### On SciTech (13 Dec 2026)
+
+Logs, `sacct` output and run manifests are in
+[`results/role5/scitech_20261213/`](../results/role5/scitech_20261213/sacct.txt).
+Built with GCC 12.3.0 and Open MPI 4.1.5 from `env/modules.sh`, with the
+admin's `OMPI_MCA_*` settings.
+
+| Job | Resources | Result |
+|---|---|---|
+| 45232 `role5_smoke.sbatch` | 1 node, 2 ranks × 2 threads | smoke test passed: OpenMP and MPI parity exact, all negative checks rejected (model step skipped, no torch on the host Python) |
+| 45233 `role5_pipeline.sbatch` | 1 node (fortran), 4 ranks × 4 threads | Role 1 scripts + checksums pass on the cluster; 52 checks pass; MPI parity exact; 37 s total |
+| 45234 `role5_pipeline_2nodes.sbatch` | 2 nodes (fortran, haskell), 2 ranks/node × 4 threads | MPI across nodes, parity exact, all checks pass; graph broadcast 0.128 s, result gather 0.038 s |
+
+All job steps are COMPLETED in `sacct`. The model tensor has the same sha256
+(`07ea5e80…`) on SciTech (1 and 2 nodes) and in the container. The SciTech
+reference output is `567d92a7…`, the same as GCC in the container, so on the
+cluster that is the checksum to expect (see open point 3).
+
 ## Limitations
 
 - The smoke test uses synthetic data with random labels. It shows that the
   pieces fit together. It says nothing about fraud detection.
-- The real-data runs above were in a container on a laptop, not on SciTech.
-  The Slurm jobs are ready but have not been submitted yet, so there are no
-  cluster logs in `results/role5/` yet.
+- These runs check correctness and the launch paths. Timing them is not a
+  benchmark: Role 3's `role3_bench.sbatch` owns the scaling numbers.
 - The release tag is created after the merge to `main`, so it points at the
   merged commit (`release.py release` refuses a dirty tree).

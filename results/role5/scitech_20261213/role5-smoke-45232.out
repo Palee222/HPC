@@ -1,0 +1,296 @@
+job 45232 on fortran: nodes=1 ranks=2 threads=2 mode=mpi
+make -C src/reference graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/src/reference'
+make[1]: 'graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/src/reference'
+make -C ROLE3 openmp_graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'openmp_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'mpi_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+date: 2026-12-13T04:12:56Z
+commit: 49933a324b3231024877e8262f4c98a53ec011c5
+os: Linux 6.17.2-1-pve x86_64
+seed=42 nodes=3000 edges=4500 threads=2
+
+## build
+make -C src/reference graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/src/reference'
+make[1]: 'graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/src/reference'
+make -C ROLE3 openmp_graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'openmp_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'mpi_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+
+## synthetic data
+smoke data: 3000 nodes, 4065 edges, 49 steps -> results/role5/smoke_20261213_041256/input
+
+## pipeline, OpenMP
+
+## environment
+date: 2026-12-13T04:12:57Z
+host: fortran
+os: Linux 6.17.2-1-pve x86_64
+git_commit: 49933a324b3231024877e8262f4c98a53ec011c5
+git_dirty: no
+command: bash ROLE5/pipeline.sh --data results/role5/smoke_20261213_041256/input/data --out results/role5/smoke_20261213_041256/openmp --mode openmp --threads 2
+compiler: gcc (GCC) 12.3.0
+cflags: -O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)
+openmp_flags: -fopenmp (Makefile default)
+mpi_compiler: gcc (GCC) 12.3.0
+mpi_runtime: mpiexec (OpenRTE) 4.1.5
+python: Python 3.11.3
+numpy: 1.25.1
+slurm_job_id: 45232
+ompi_mca: pml=ob1 btl=self,vader,tcp
+slurm_nodelist: fortran
+slurm_resources: nodes=1 ntasks=2 cpus_per_task=2 mem_per_node=4096
+modules: GCCcore/12.3.0:GCC/12.3.0:numactl/2.0.16-GCCcore-12.3.0:libxml2/2.11.4-GCCcore-12.3.0:libpciaccess/0.17-GCCcore-12.3.0:hwloc/2.9.1-GCCcore-12.3.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-12.3.0:UCX/1.14.1-GCCcore-12.3.0:libfabric/1.18.0-GCCcore-12.3.0:PMIx/4.2.4-GCCcore-12.3.0:UCC/1.2.0-GCCcore-12.3.0:OpenBLAS/0.3.23-GCC-12.3.0:FlexiBLAS/3.3.1-GCC-12.3.0:FFTW/3.3.10-GCC-12.3.0:gfbf/2023a:Tcl/8.6.13-GCCcore-12.3.0:SQLite/3.42.0-GCCcore-12.3.0:libffi/3.4.4-GCCcore-12.3.0:Python/3.11.3-GCCcore-12.3.0:cffi/1.15.1-GCCcore-12.3.0:cryptography/41.0.1-GCCcore-12.3.0:virtualenv/20.23.1-GCCcore-12.3.0:Python-bundle-PyPI/2023.06-GCCcore-12.3.0:pybind11/2.11.1-GCCcore-12.3.0:OpenMPI/4.1.5-GCC-12.3.0:SciPy-bundle/2023.07-gfbf-2023a
+mode: openmp
+ranks: 1
+threads: 2
+data_dir: results/role5/smoke_20261213_041256/input/data
+elliptic_checks: 0
+
+## build
+make -C src/reference graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/src/reference'
+make[1]: 'graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/src/reference'
+make -C ROLE3 openmp_graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'openmp_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+
+## Role 1 contract
+== Role 1 data contract: results/role5/smoke_20261213_041256/input/data
+  PASS  transaction_mapping.csv exists (results/role5/smoke_20261213_041256/input/data/transaction_mapping.csv)
+  PASS  transaction_mapping.csv header (transaction_id,node_id,time_step)
+  PASS  node_labels.csv exists (results/role5/smoke_20261213_041256/input/data/node_labels.csv)
+  PASS  node_labels.csv header (node_id,label)
+  PASS  node_edges.csv exists (results/role5/smoke_20261213_041256/input/data/node_edges.csv)
+  PASS  node_edges.csv header (source_node,target_node)
+  PASS  node_splits.csv exists (results/role5/smoke_20261213_041256/input/data/node_splits.csv)
+  PASS  node_splits.csv header (node_id,split)
+  PASS  node_masks.csv exists (results/role5/smoke_20261213_041256/input/data/node_masks.csv)
+  PASS  node_masks.csv header (node_id,train_mask,val_mask,test_mask)
+  PASS  mapping node_id is 0..N-1 in row order (N=3000)
+  PASS  mapping transaction_id unique
+  PASS  mapping time_step in 1..49
+  PASS  one valid label per node
+  PASS  every edge endpoint is a node_id (0 unresolved)
+  PASS  edges stay inside one time step (0 cross-step)
+  PASS  no self-loops or duplicate edges (0 self-loops, 0 duplicates)
+  PASS  every node in exactly one split
+  PASS  splits are chronological train 1-34 / validation 35-41 / test 42-49 (0 nodes in the wrong split)
+  PASS  one mask row per node, masks disjoint and match split
+  PASS  unknown labels never masked as targets
+  PASS  masked nodes = labeled nodes (train/val/test = 601/121/159)
+passed: 22  failed: 0
+
+## Role 2 reference features
+graphfeat: 3000 nodes, 49 steps, 4065 edges read -> 4065 directed / 4019 undirected (dropped: 0 cross-step, 0 self-loops, 0 duplicates); pagerank L1 delta 1.09e-14; total 0.005 s
+
+## Role 3 openmp features (ranks=1 threads=2) and parity
+launch: srun ranks=1 threads=2 mpi=pmix ROLE3/openmp_graphfeat --mapping results/role5/smoke_20261213_041256/input/data/transaction_mapping.csv --edges results/role5/smoke_20261213_041256/input/data/node_edges.csv --out results/role5/smoke_20261213_041256/openmp/features.csv --meta results/role5/smoke_20261213_041256/openmp/features.meta.json
+openmp_graphfeat: 3000 nodes, 49 steps, 4065 edges read -> 4065 directed / 4019 undirected (dropped: 0 cross-step, 0 self-loops, 0 duplicates); pagerank L1 delta 1.09e-14; total 0.007 s
+PASS: 3000 rows, max |pagerank diff| = 0.000e+00
+
+## Role 2 feature contract
+== Role 2 feature contract: results/role5/smoke_20261213_041256/openmp/features.csv
+  PASS  feature file exists (results/role5/smoke_20261213_041256/openmp/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (3000 rows, mapping has 3000)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 1.9e-15)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+passed: 14  failed: 0
+
+## feature-to-model adapter
+== adapter input: results/role5/smoke_20261213_041256/openmp/features.csv
+  PASS  feature file exists (results/role5/smoke_20261213_041256/openmp/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (3000 rows, mapping has 3000)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 1.9e-15)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+wrote results/role5/smoke_20261213_041256/openmp/graph_features.npy (3000, 11) float64, sha256 133d2a7e6bf43a71...
+== model tensor: results/role5/smoke_20261213_041256/openmp/graph_features.npy
+  PASS  tensor file exists (results/role5/smoke_20261213_041256/openmp/graph_features.npy)
+  PASS  sidecar exists (results/role5/smoke_20261213_041256/openmp/graph_features.json)
+  PASS  tensor sha256 matches sidecar
+  PASS  shape matches sidecar ((3000, 11))
+  PASS  columns are the 11 feature columns
+  PASS  dtype (float64)
+  PASS  all values finite
+  PASS  source CSV sha256 matches sidecar
+  PASS  tensor equals CSV values exactly, same row order
+passed: 9  failed: 0
+
+## run manifest
+wrote results/role5/smoke_20261213_041256/openmp/manifest.json (status pass)
+
+PIPELINE PASSED: results/role5/smoke_20261213_041256/openmp
+
+## pipeline, MPI (2 ranks x 2 threads)
+
+## environment
+date: 2026-12-13T04:13:00Z
+host: fortran
+os: Linux 6.17.2-1-pve x86_64
+git_commit: 49933a324b3231024877e8262f4c98a53ec011c5
+git_dirty: no
+command: bash ROLE5/pipeline.sh --data results/role5/smoke_20261213_041256/input/data --out results/role5/smoke_20261213_041256/mpi --mode mpi --ranks 2 --threads 2
+compiler: gcc (GCC) 12.3.0
+cflags: -O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)
+openmp_flags: -fopenmp (Makefile default)
+mpi_compiler: gcc (GCC) 12.3.0
+mpi_runtime: mpiexec (OpenRTE) 4.1.5
+python: Python 3.11.3
+numpy: 1.25.1
+slurm_job_id: 45232
+ompi_mca: pml=ob1 btl=self,vader,tcp
+slurm_nodelist: fortran
+slurm_resources: nodes=1 ntasks=2 cpus_per_task=2 mem_per_node=4096
+modules: GCCcore/12.3.0:GCC/12.3.0:numactl/2.0.16-GCCcore-12.3.0:libxml2/2.11.4-GCCcore-12.3.0:libpciaccess/0.17-GCCcore-12.3.0:hwloc/2.9.1-GCCcore-12.3.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-12.3.0:UCX/1.14.1-GCCcore-12.3.0:libfabric/1.18.0-GCCcore-12.3.0:PMIx/4.2.4-GCCcore-12.3.0:UCC/1.2.0-GCCcore-12.3.0:OpenBLAS/0.3.23-GCC-12.3.0:FlexiBLAS/3.3.1-GCC-12.3.0:FFTW/3.3.10-GCC-12.3.0:gfbf/2023a:Tcl/8.6.13-GCCcore-12.3.0:SQLite/3.42.0-GCCcore-12.3.0:libffi/3.4.4-GCCcore-12.3.0:Python/3.11.3-GCCcore-12.3.0:cffi/1.15.1-GCCcore-12.3.0:cryptography/41.0.1-GCCcore-12.3.0:virtualenv/20.23.1-GCCcore-12.3.0:Python-bundle-PyPI/2023.06-GCCcore-12.3.0:pybind11/2.11.1-GCCcore-12.3.0:OpenMPI/4.1.5-GCC-12.3.0:SciPy-bundle/2023.07-gfbf-2023a
+mode: mpi
+ranks: 2
+threads: 2
+data_dir: results/role5/smoke_20261213_041256/input/data
+elliptic_checks: 0
+
+## build
+make -C src/reference graphfeat
+make[1]: Entering directory '/home/hpca23/HPC/src/reference'
+make[1]: 'graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/src/reference'
+make[1]: Entering directory '/home/hpca23/HPC/ROLE3'
+make[1]: 'mpi_graphfeat' is up to date.
+make[1]: Leaving directory '/home/hpca23/HPC/ROLE3'
+
+## Role 1 contract
+== Role 1 data contract: results/role5/smoke_20261213_041256/input/data
+  PASS  transaction_mapping.csv exists (results/role5/smoke_20261213_041256/input/data/transaction_mapping.csv)
+  PASS  transaction_mapping.csv header (transaction_id,node_id,time_step)
+  PASS  node_labels.csv exists (results/role5/smoke_20261213_041256/input/data/node_labels.csv)
+  PASS  node_labels.csv header (node_id,label)
+  PASS  node_edges.csv exists (results/role5/smoke_20261213_041256/input/data/node_edges.csv)
+  PASS  node_edges.csv header (source_node,target_node)
+  PASS  node_splits.csv exists (results/role5/smoke_20261213_041256/input/data/node_splits.csv)
+  PASS  node_splits.csv header (node_id,split)
+  PASS  node_masks.csv exists (results/role5/smoke_20261213_041256/input/data/node_masks.csv)
+  PASS  node_masks.csv header (node_id,train_mask,val_mask,test_mask)
+  PASS  mapping node_id is 0..N-1 in row order (N=3000)
+  PASS  mapping transaction_id unique
+  PASS  mapping time_step in 1..49
+  PASS  one valid label per node
+  PASS  every edge endpoint is a node_id (0 unresolved)
+  PASS  edges stay inside one time step (0 cross-step)
+  PASS  no self-loops or duplicate edges (0 self-loops, 0 duplicates)
+  PASS  every node in exactly one split
+  PASS  splits are chronological train 1-34 / validation 35-41 / test 42-49 (0 nodes in the wrong split)
+  PASS  one mask row per node, masks disjoint and match split
+  PASS  unknown labels never masked as targets
+  PASS  masked nodes = labeled nodes (train/val/test = 601/121/159)
+passed: 22  failed: 0
+
+## Role 2 reference features
+graphfeat: 3000 nodes, 49 steps, 4065 edges read -> 4065 directed / 4019 undirected (dropped: 0 cross-step, 0 self-loops, 0 duplicates); pagerank L1 delta 1.09e-14; total 0.005 s
+
+## Role 3 mpi features (ranks=2 threads=2) and parity
+launch: srun ranks=2 threads=2 mpi=pmix ROLE3/mpi_graphfeat --mapping results/role5/smoke_20261213_041256/input/data/transaction_mapping.csv --edges results/role5/smoke_20261213_041256/input/data/node_edges.csv --out results/role5/smoke_20261213_041256/mpi/features.csv --meta results/role5/smoke_20261213_041256/mpi/features.meta.json
+mpi_graphfeat: 3000 nodes, 49 steps, 2 ranks x 2 threads, 4065 directed / 4019 undirected edges; total 0.009 s
+PASS: 3000 rows, max |pagerank diff| = 0.000e+00
+
+## Role 2 feature contract
+== Role 2 feature contract: results/role5/smoke_20261213_041256/mpi/features.csv
+  PASS  feature file exists (results/role5/smoke_20261213_041256/mpi/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (3000 rows, mapping has 3000)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 1.9e-15)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+passed: 14  failed: 0
+
+## feature-to-model adapter
+== adapter input: results/role5/smoke_20261213_041256/mpi/features.csv
+  PASS  feature file exists (results/role5/smoke_20261213_041256/mpi/features.csv)
+  PASS  ASCII with \n line endings
+  PASS  mapping has every node_id 0..N-1 once
+  PASS  header matches docs/feature_spec.md 5.1
+  PASS  one row per node (3000 rows, mapping has 3000)
+  PASS  every row has 13 fields (0 short rows)
+  PASS  row i is node_id i (0 rows out of order)
+  PASS  time_step agrees with the mapping (0 mismatches)
+  PASS  integer columns are integers (0 bad values)
+  PASS  no NaN or Inf (0 values)
+  PASS  degree / clustering / component values consistent (0 rows)
+  PASS  pagerank mean is 1 in every time step (max |mean-1| = 1.9e-15)
+  PASS  metadata contract version (role2-v1)
+  PASS  metadata node count
+wrote results/role5/smoke_20261213_041256/mpi/graph_features.npy (3000, 11) float64, sha256 133d2a7e6bf43a71...
+== model tensor: results/role5/smoke_20261213_041256/mpi/graph_features.npy
+  PASS  tensor file exists (results/role5/smoke_20261213_041256/mpi/graph_features.npy)
+  PASS  sidecar exists (results/role5/smoke_20261213_041256/mpi/graph_features.json)
+  PASS  tensor sha256 matches sidecar
+  PASS  shape matches sidecar ((3000, 11))
+  PASS  columns are the 11 feature columns
+  PASS  dtype (float64)
+  PASS  all values finite
+  PASS  source CSV sha256 matches sidecar
+  PASS  tensor equals CSV values exactly, same row order
+passed: 9  failed: 0
+
+## run manifest
+wrote results/role5/smoke_20261213_041256/mpi/manifest.json (status pass)
+
+PIPELINE PASSED: results/role5/smoke_20261213_041256/mpi
+
+## negative checks
+PASS: two swapped feature rows rejected (FAIL  row i is node_id i (2 rows out of order))
+PASS: NaN pagerank rejected (FAIL  no NaN or Inf (1 values))
+PASS: missing rows rejected (FAIL  one row per node (99 rows, mapping has 3000))
+PASS: adapter on a broken file rejected (FAIL  row i is node_id i (2 rows out of order))
+PASS: tampered tensor rejected (FAIL  tensor sha256 matches sidecar)
+PASS: edge from step 1 to step 49 rejected (FAIL  edges stay inside one time step (1 cross-step))
+
+## Role 4 model input
+SKIP: torch not installed, model smoke step not run
+
+## manifests
+== role5-pipeline-run results/role5/smoke_20261213_041256/openmp: 11 files
+PASS: 11 of 11 match
+== role5-pipeline-run results/role5/smoke_20261213_041256/mpi: 11 files
+PASS: 11 of 11 match
+
+SMOKE TEST PASSED: results/role5/smoke_20261213_041256
