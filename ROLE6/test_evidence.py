@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ROLE6.evidence import ROOT, audit, role5_release, sha256
+from ROLE6.evidence import ROOT, audit, cpu, dataset, gnn_ablation, independent_record, role5_release, sha256
 
 
 class Role5ReleaseTest(unittest.TestCase):
@@ -88,6 +88,70 @@ class Role5ReleaseTest(unittest.TestCase):
         report = self.check_release()
         self.assertEqual(report["status"], "fail")
         self.assertEqual(report["verification_source"], "checkout")
+
+
+class ExperimentEvidenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = dict(dataset(ROOT / "data"), status="pass")
+        cls.reproduction = independent_record(ROOT / "ROLE6/evidence/elliptic_openmp_20261213")["manifest"]
+        cls.benchmark = ROOT / "results/role3/bench_20261213_121657"
+        cls.ablation = ROOT / "role4_GNN_Training/evidence/ablation_45170"
+
+    def copy_artifacts(self, source):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        return shutil.copytree(source, Path(workspace.name) / source.name)
+
+    def test_cpu_reconciles_every_accepted_run(self):
+        report = cpu(self.benchmark, self.data, self.reproduction)
+        self.assertEqual(report["parity_runs"], 45)
+        self.assertEqual(len(report["rows"]), 15)
+        self.assertTrue(report["input_hashes_match_independent_run"])
+        self.assertTrue(report["slurm_transcript_verified"])
+        self.assertTrue(report["reported_scaling_verified"])
+        self.assertEqual(max(row["max_pagerank_diff"] for row in report["rows"]), 0)
+
+    def test_cpu_rejects_missing_parity(self):
+        benchmark = self.copy_artifacts(self.benchmark)
+        log = benchmark / "raw/openmp_r1_t1/run1.log"
+        text = log.read_text(encoding="utf-8").replace("PASS: 203769", "FAIL: 203769")
+        log.write_text(text, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "missing or invalid parity pass"):
+            cpu(benchmark, self.data, self.reproduction)
+
+    def test_cpu_rejects_incorrect_reported_scaling(self):
+        benchmark = self.copy_artifacts(self.benchmark)
+        table = benchmark / "scaling.csv"
+        header, first, *rows = table.read_text(encoding="utf-8").splitlines()
+        values = first.split(",")
+        values[6] = "2"
+        table.write_text("\n".join([header, ",".join(values), *rows]) + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "reported speedup differs"):
+            cpu(benchmark, self.data, self.reproduction)
+
+    def test_ablation_reconciles_the_original_and_augmented_artifacts(self):
+        report = gnn_ablation(self.ablation, self.data, self.reproduction)
+        original, augmented = report["rows"]
+        self.assertEqual(report["job_id"], "45170")
+        self.assertEqual(report["archive_members_verified"], 27)
+        self.assertEqual((original["best_epoch"], augmented["best_epoch"]), (12, 45))
+        self.assertGreater(augmented["precision"], original["precision"])
+        self.assertLess(augmented["recall"], original["recall"])
+        self.assertLess(augmented["f1"], original["f1"])
+
+    def test_ablation_rejects_a_checksum_valid_but_incorrect_summary(self):
+        ablation = self.copy_artifacts(self.ablation)
+        table = ablation / "results.csv"
+        old = sha256(table)
+        header, original, augmented = table.read_text(encoding="utf-8").splitlines()
+        values = original.split(",")
+        values[4] = "0.5"
+        table.write_text("\n".join([header, ",".join(values), augmented]) + "\n", encoding="utf-8")
+        manifest = ablation / "SHA256SUMS"
+        manifest.write_text(manifest.read_text(encoding="utf-8").replace(old, sha256(table)), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "precision mismatch"):
+            gnn_ablation(ablation, self.data, self.reproduction)
 
 
 if __name__ == "__main__":

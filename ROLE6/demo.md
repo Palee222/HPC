@@ -1,9 +1,47 @@
-# Role 6 presentation outline
+# Role 6 live demonstration
 
-1. Introduce the research questions and Role 1's chronological split. Show the three raw Elliptic checksum results and the reproduced split counts.
-2. Explain the sequential reference, node-parallel OpenMP kernels, and MPI time-step assignment. Run the reference suite and show its fixture, oracle and determinism checks.
-3. Run `python3 ROLE6/evidence.py --out results/role6/audit.json`. Show the metadata checks, Role 5 release verification and pending Role 3 scaling entry.
-4. Use the README's temporary input to show the checker detecting missing CPU provenance.
-5. Regenerate the figures and trace a test metric and a selected epoch to the archived Role 4 JSON using the claims table.
-6. Show the independent Elliptic OpenMP log, eight-thread placement, full-dataset parity and tensor checksum. Identify the historical Role 5 MPI artifacts separately.
-7. Discuss the one-seed GPU results and the pending experiments for CPU scaling and detection with graph-feature augmentation.
+Use a Linux checkout, WSL, or the project container. Install `env/requirements.txt` before the presentation. Keep the [presentation](presentation.md) and [committed figures](plots/) open for the results discussion.
+
+## 1. Audit the evidence
+
+```bash
+mkdir -p results/role6
+python3 ROLE6/evidence.py --out results/role6/audit.json > results/role6/audit.stdout
+python3 - <<'PY'
+import json
+with open("results/role6/audit.json", encoding="utf-8") as file:
+    report = json.load(file)
+for name, entry in report.items():
+    print(name, entry["status"], entry.get("scope", ""))
+PY
+```
+
+Open the CPU entry and show 45 accepted runs, an input hash match and scaling reconciliation. Open the paired GNN entry and point out 31 verified entries and the original and augmented confusion counts. Show the pinned Role 5 snapshot result and the separately reported checkout mismatch.
+
+## 2. Regenerate and explain the figures
+
+```bash
+python3 ROLE6/figures.py results/role6/audit.json results/role6/figures
+```
+
+Show CPU median runtime with repetition ranges, then speedup and efficiency. Explain why eight-thread OpenMP has the highest relative speedup while 16-CPU hybrid has the lowest absolute time. Show the paired metric plot and confusion matrices. Trace the decline in recall to 23 additional missed illicit transactions and identify the experiment as one seed.
+
+## 3. Demonstrate independent parity
+
+```bash
+bash ROLE6/smoke_test.sh
+```
+
+Show the new four-thread synthetic parity result, seed and output hashes. Then open the previously recorded [eight-thread full Elliptic parity result](evidence/elliptic_openmp_20261213/independent-parity.txt) and [pipeline environment](evidence/elliptic_openmp_20261213/environment.txt).
+
+## 4. Demonstrate rejection of bad provenance
+
+```bash
+input=$(mktemp)
+printf 'date: test\n' > "$input"
+python3 ROLE6/evidence.py --env-only "$input"
+printf 'Checker exit status %s\n' "$?"
+rm -f "$input"
+```
+
+Point out the missing host and the expected nonzero status. Close with the verified conclusions and limitations from the [report](report.md).

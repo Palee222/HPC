@@ -13,6 +13,7 @@ import sys
 import tarfile
 import tempfile
 import zipfile
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -251,6 +252,159 @@ def gnn(base, data):
     }
 
 
+def ablation_archive(base, entries, job):
+    archive = base / f"provenance/role4_ablation_{job}.tar.gz"
+    archive_key = archive.relative_to(base).as_posix()
+    supplied = checksum_entries(archive.with_suffix("").with_suffix(".sha256"))
+    require(supplied[f"evidence/{archive.name}"] == entries[archive_key] == sha256(archive),
+            "ablation archive digest mismatch")
+    expected = {name for name in entries if name.startswith(("features/", "runs/", "source_snapshot/"))}
+    status_name = f"ablation_{job}_job_status.txt"
+    expected.add(f"provenance/{status_name}")
+    seen = set()
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar:
+            if not member.isfile():
+                continue
+            name = member.name.removeprefix("role4_GNN_Training/")
+            if name.startswith("artifacts/features/"):
+                name = name.removeprefix("artifacts/")
+            elif name.startswith(("src/", "slurm/")) or name == "training.def":
+                name = f"source_snapshot/{name}"
+            elif name == f"evidence/{status_name}":
+                name = f"provenance/{status_name}"
+            if name not in expected:
+                continue
+            require(name not in seen and member.size <= 100_000_000, f"invalid archive member: {name}")
+            with tar.extractfile(member) as stream:
+                checksum = hashlib.sha256(stream.read()).hexdigest()
+            require(checksum == entries[name], f"archive and repository disagree: {name}")
+            seen.add(name)
+    require(seen == expected, f"missing archive members: {sorted(expected - seen)}")
+    return len(seen)
+
+
+def gnn_ablation(base, data, reproduction):
+    entries = checksum_entries(base / "SHA256SUMS")
+    check_files(base, entries)
+    runs = list((base / "runs").glob("ablation_1_job_*"))
+    require(len(runs) == 1, "expected one paired GNN job")
+    run = runs[0]
+    job = run.name.rsplit("_", 1)[-1]
+    require(job.isdecimal(), "invalid ablation job ID")
+    archive_members = ablation_archive(base, entries, job)
+    job_status = base / f"provenance/ablation_{job}_job_status.txt"
+    job_lines = [line.split() for line in job_status.read_text(encoding="utf-8").splitlines()]
+    steps = [line for line in job_lines if line and (line[0] == job or line[0].startswith(job + "."))]
+    require({line[0] for line in steps} == {job, *(f"{job}.{s}" for s in ("batch", 0, 1, 2, 3))}
+            and all(line[2:4] == ["COMPLETED", "0:0"] for line in steps),
+            f"job {job} or one of its steps lacks recorded successful completion")
+
+    tensor = read_json(base / "features/structural.manifest.json")
+    reference = read_json(base / "features/reference.meta.json")
+    trainer = entries["source_snapshot/src/train.py"]
+    require(tensor["adapter_sha256"] == entries["source_snapshot/src/structural_features.py"],
+            "structural adapter digest differs from the collected source")
+    require(tensor["schema_version"] == 1 and tensor["feature_contract"] == reference["feature_contract_version"]
+            and tensor["dtype"] == "float64" and tensor["normalization"] == "raw"
+            and tensor["shape"] == [reference["n_nodes"], len(tensor["feature_names"])]
+            and len(set(tensor["feature_names"])) == len(tensor["feature_names"]),
+            "invalid structural tensor contract")
+    require(HASH.fullmatch(tensor["tensor_sha256"]) and HASH.fullmatch(tensor["feature_csv_sha256"]),
+            "invalid structural artifact hashes")
+    structural_inputs = tensor["input_sha256"]
+    require(set(structural_inputs) == {"transaction_mapping.csv", "node_edges.csv"}
+            and all(HASH.fullmatch(h) for h in structural_inputs.values()), "invalid structural input provenance")
+    if reproduction:
+        require(tensor["feature_csv_sha256"] == reproduction["outputs"]["features.csv"]
+                and tensor["feature_names"] == reproduction["feature_columns"],
+                "structural source CSV hash or feature order disagrees with the independent OpenMP result")
+
+    image = (base / "features/image.sha256").read_text(encoding="utf-8").split()[0]
+    require(HASH.fullmatch(image), "invalid image checksum")
+    rows = {}
+    identity = {}
+    diagnostics = []
+    for summary in read_csv(base / "results.csv"):
+        variant = summary["variant"]
+        require(variant in ("original", "augmented") and variant not in rows, f"invalid paired variant: {variant}")
+        directory = run / variant
+        relative = directory.relative_to(base).as_posix()
+        require(all(f"{relative}/{name}" in entries for name in RUN_FILES), f"incomplete ablation manifest: {variant}")
+        raw = read_json(directory / "metrics.json")
+        epochs = read_json(directory / "epochs.json")
+        experiment = raw["experiment"]
+        require(experiment["variant"] == variant and experiment["trainer_sha256"] == trainer
+                and experiment["split_policy"] == "role1" and experiment["smoke"] is False,
+                f"experiment identity mismatch: {variant}")
+        for field in ("input_width", "parameter_count"):
+            require(int(summary[field]) == experiment[field] > 0, f"{field} mismatch: {variant}")
+        selected_tensor = tensor if variant == "augmented" else None
+        require(experiment["structural_manifest"] == selected_tensor
+                and experiment["structural_tensor_sha256"] == (selected_tensor or {}).get("tensor_sha256"),
+                f"structural tensor provenance mismatch: {variant}")
+        inputs = raw["data_sha256"]
+        require(all(HASH.fullmatch(h) for h in inputs.values()) and HASH.fullmatch(experiment["split_sha256"]),
+                f"invalid input hashes: {variant}")
+        require(all(inputs[f"data/{name}"] == h for name, h in structural_inputs.items()),
+                f"structural graph input hashes differ from training inputs: {variant}")
+        if reproduction:
+            require(all(inputs[name] == reproduction["inputs"][name] for name in
+                        ("data/transaction_mapping.csv", "data/node_edges.csv", "data/node_labels.csv"))
+                    and experiment["split_sha256"] == reproduction["inputs"]["data/node_splits.csv"],
+                    f"recorded training inputs differ from the independent Role 6 data: {variant}")
+
+        probe = read_json(directory / "probe.log")
+        placement = probe["placement"]
+        require(probe["layout"] == "1" and len(placement) == 1 and placement[0]["rank"] == 0
+                and placement[0]["host"] == raw["host"] and probe["torch"] == raw["torch_version"],
+                f"recorded placement disagrees with metrics: {variant}")
+        env = (directory / "environment.txt").read_text(encoding="utf-8")
+        require(re.search(rf"^JobId={job}\b", env, re.M)
+                and re.search(rf"^{image}\s+.+\.sif$", env, re.M),
+                f"job ID or image hash disagrees with environment: {variant}")
+
+        train_log = (directory / "train.log").read_text(encoding="utf-8")
+        records = [json.loads(line) for line in train_log.splitlines() if line.startswith("{")]
+        require([entry for entry in records if "epoch" in entry] == epochs
+                and [entry for entry in records if "test" in entry] == [raw],
+                f"train log and raw JSON differ: {variant}")
+        starts = [entry for entry in records if "rank_count" in entry]
+        require(len(starts) == 1 and starts[0]["nodes"] == reference["n_nodes"]
+                and starts[0]["labeled"] == raw["labeled_counts"] and starts[0]["rank_count"] == 1
+                and starts[0]["split_policy"] == experiment["split_policy"]
+                and starts[0]["host"] == raw["host"] and starts[0]["batch"] > 0,
+                f"logged startup disagrees with experiment: {variant}")
+        require(all(0 <= epoch["threshold"] <= 1
+                    and all(math.isfinite(epoch[k]) and epoch[k] >= 0 for k in
+                            ("loss", "epoch_seconds", "mpi_gradient_seconds", "gpu_peak_mib"))
+                    for epoch in epochs), f"invalid epoch record: {variant}")
+        if "A requested component was not found" in train_log:
+            diagnostics.append(f"{variant}: recorded PMIx component warning; epoch/test logs and job steps completed.")
+
+        identity[variant] = (raw["seed"], experiment["split_sha256"], inputs, placement, raw["torch_version"], starts[0])
+        metrics = gnn_run(dict(summary, layout="1", job_id=job, epochs_completed=len(epochs)), raw, epochs, data)
+        rows[variant] = dict(metrics, variant=variant, input_width=experiment["input_width"],
+                             parameter_count=experiment["parameter_count"], threshold=raw["threshold"])
+
+    require(set(rows) == {"original", "augmented"}, "incomplete original/augmented pair")
+    require(identity["original"] == identity["augmented"], "seed, data, split or placement differ between arms")
+    require(rows["augmented"]["input_width"] - rows["original"]["input_width"] == tensor["shape"][1],
+            "input-width change differs from the structural feature count")
+    return {
+        "scope": "historical Role 4 single-seed paired experiment",
+        "job_id": job, "manifest_entries": len(entries), "archive_members_verified": archive_members,
+        "gpu": identity["original"][3][0]["gpu"], "host": identity["original"][3][0]["host"],
+        "warnings": diagnostics,
+        "limitations": [
+            "The raw structural tensor and SIF bytes are external; the recorded hashes were reconciled.",
+            "The job did not record a Git revision; recorded trainer and adapter hashes match the collected source.",
+            "Training, test predictions and checkpoint execution were not reproduced by Role 6.",
+        ],
+        "rows": [rows["original"], rows["augmented"]],
+    }
+
+
 def check_role5(path, root):
     return subprocess.run(
         [sys.executable, str(root / "ROLE5/release.py"), "check", str(path)],
@@ -342,48 +496,184 @@ def configuration(row):
     return mode, ranks, threads
 
 
-def cpu(base):
+GRAPH_FIELDS = (
+    "feature_contract_version", "n_nodes", "n_time_steps", "mapping_rows", "edges_read",
+    "cross_step_dropped", "self_loops_dropped", "duplicates_dropped",
+    "directed_edges", "undirected_edges", "pagerank_damping", "pagerank_iterations",
+)
+TIMING_FIELDS = (
+    "degrees", "neighbor_degree", "two_hop", "triangles", "components", "pagerank", "write_csv",
+)
+PARITY = re.compile(r"^PASS: (\d+) rows, max \|pagerank diff\| = ([\d.eE+-]+)$", re.M)
+
+
+def check_files(base, entries):
+    for name, checksum in entries.items():
+        path = (base / name).resolve()
+        require(path.is_relative_to(base.resolve()), f"unsafe manifest path: {name}")
+        require(path.is_file() and sha256(path) == checksum, f"missing or changed file: {name}")
+
+
+def independent_record(base):
+    entries = checksum_entries(base / "SHA256SUMS")
+    require("manifest.json" in entries, "independent manifest missing from checksum list")
+    check_files(base, entries)
+    manifest = read_json(base / "manifest.json")
+    require(manifest["kind"] == "role5-pipeline-run" and manifest["status"] == "pass",
+            "independent run manifest did not pass")
+    require("graph_features.json" in entries, "independent feature sidecar missing from checksum list")
+    manifest["feature_columns"] = read_json(base / "graph_features.json")["columns"]
+    return {"scope": "independent Role 6 committed provenance", "manifest": manifest}
+
+
+def cpu_measurement(base, row, key, repeat, reference_meta):
+    mode, ranks, threads = key
+    run = base / "raw" / f"{mode}_r{ranks}_t{threads}" / f"run{repeat}"
+    meta = read_json(run.with_suffix(".meta.json"))
+    log = run.with_suffix(".log").read_text(encoding="utf-8")
+    expected_tag = "openmp" if mode == "openmp" else "mpi+openmp"
+    require(meta["implementation"] == expected_tag, f"implementation mismatch: {run}")
+    require(all(meta[field] == reference_meta[field] for field in GRAPH_FIELDS),
+            f"graph metadata differs from sequential reference: {run}")
+    if mode != "openmp":
+        require((meta["mpi_ranks"], meta["omp_threads_per_rank"]) == (ranks, threads),
+                f"MPI rank/thread mismatch: {run}")
+    require(f"mode={mode} ranks={ranks} threads={threads}" in log.splitlines(),
+            f"configuration missing from log: {run}")
+    matches = PARITY.findall(log)
+    require(len(matches) == 1 and not re.search(r"^FAIL:", log, re.M), f"missing or invalid parity pass: {run}")
+    rows, difference = int(matches[0][0]), float(matches[0][1])
+    require(rows == reference_meta["n_nodes"] > 0 and 0 <= difference <= 1e-9,
+            f"parity outside tolerance: {run}")
+
+    raw = meta["timings_sec"]
+    timings = {field: raw[field] for field in TIMING_FIELDS}
+    timings.update(
+        graph_setup=raw["load_and_build_csr" if mode == "openmp" else "load_and_broadcast_graph"],
+        mpi_reduce=0.0 if mode == "openmp" else raw["mpi_reduce_results"],
+    )
+    for name, timing in timings.items():
+        require(math.isfinite(timing) and timing >= 0 and close(timing, float(row[f"{name}_seconds"])),
+                f"raw timing differs from measurement for {name}: {run}")
+    elapsed = raw["total"]
+    require(math.isfinite(elapsed) and elapsed > 0 and close(elapsed, float(row["elapsed_seconds"])),
+            f"invalid or inconsistent total timing: {run}")
+    return elapsed, difference, timings
+
+
+def reconcile_scaling(path, results, repeats):
+    reported = {}
+    for row in read_csv(path):
+        key = configuration(row)
+        require(key not in reported and int(row["repetitions"]) == repeats,
+                f"duplicate row or wrong repetitions in {path.name}: {key}")
+        reported[key] = row
+    require(set(reported) == results.keys(), f"configuration set mismatch in {path.name}")
+    for key, row in results.items():
+        for metric in ("median_seconds", "speedup", "efficiency"):
+            require(math.isclose(float(reported[key][metric]), row[metric], rel_tol=0, abs_tol=5.1e-10),
+                    f"reported {metric} differs from raw recalculation: {key}")
+
+
+def cpu(base, data, reproduction):
     env, errors = environment(base / "environment.txt")
     require(not errors, f"invalid environment.txt fields: {', '.join(errors)}")
+    date = datetime.fromisoformat(env["date"])
+    require(date.tzinfo is not None, "benchmark timestamp lacks a timezone")
+    require(env["allow_oversubscribe"] in ("0", "1"), "invalid oversubscription setting")
     repeats = int(env["repetitions"])
     plan = [configuration(row) for row in read_csv(base / "configurations.csv")]
     require(repeats > 0 and plan and len(plan) == len(set(plan)), "invalid repetitions or configuration plan")
+    reference_meta = read_json(base / "reference.meta.json")
+    require(reference_meta["implementation"] == "sequential-reference", "unexpected reference implementation")
+    require((base / "reference.log").read_text(encoding="utf-8").startswith(
+        f'graphfeat: {reference_meta["n_nodes"]} nodes, {reference_meta["n_time_steps"]} steps, '
+        f'{reference_meta["edges_read"]} edges read'
+    ), "reference log and metadata differ")
+    if data["status"] == "pass":
+        require((reference_meta["n_nodes"], reference_meta["n_time_steps"], reference_meta["edges_read"])
+                == (data["nodes"], data["steps"], data["edges"]), "benchmark dataset dimensions differ from Role 1")
+
+    input_match = None
+    if reproduction:
+        input_match = all(
+            env[f"{name}_sha256"].lower() == reproduction["inputs"][f"data/{file}"]
+            for name, file in (("mapping", "transaction_mapping.csv"), ("edges", "node_edges.csv"))
+        )
+        require(input_match, "benchmark input hashes differ from the independently reproduced Elliptic graph")
+
     groups = {key: {} for key in plan}
     for row in read_csv(base / "measurements.csv"):
-        key = configuration(row)
-        mode, ranks, threads = key
-        repeat = int(row["repeat"])
+        key, repeat = configuration(row), int(row["repeat"])
         require(key in groups and 1 <= repeat <= repeats and repeat not in groups[key],
                 f"unexpected or duplicate CPU run: {key}, repeat {repeat}")
-        run = base / "raw" / f"{mode}_r{ranks}_t{threads}" / f"run{repeat}"
-        meta = read_json(run.with_suffix(".meta.json"))
-        log = run.with_suffix(".log").read_text(encoding="utf-8")
-        expected_tag = "openmp" if mode == "openmp" else "mpi+openmp"
-        require(meta["implementation"] == expected_tag, f"implementation mismatch: {run}")
-        if mode != "openmp":
-            require((meta["mpi_ranks"], meta["omp_threads_per_rank"]) == (ranks, threads),
-                    f"MPI rank/thread mismatch: {run}")
-        require(f"mode={mode} ranks={ranks} threads={threads}" in log.splitlines(),
-                f"configuration missing from log: {run}")
-        parity = re.search(r"^PASS: (\d+) rows, max \|pagerank diff\| = ([\d.eE+-]+)$", log, re.M)
-        require(parity and int(parity[1]) == meta["n_nodes"] > 0 and 0 <= float(parity[2]) <= 1e-9,
-                f"missing or invalid parity pass: {run}")
-        elapsed = meta["timings_sec"]["total"]
-        require(math.isfinite(elapsed) and elapsed > 0 and close(elapsed, float(row["elapsed_seconds"])),
-                f"invalid or inconsistent timing: {run}")
-        groups[key][repeat] = elapsed
+        groups[key][repeat] = cpu_measurement(base, row, key, repeat, reference_meta)
+    require(all(len(runs) == repeats for runs in groups.values()), "incomplete CPU repetition plan")
+    expected_logs = {f"{mode}_r{ranks}_t{threads}/run{repeat}{suffix}"
+                     for mode, ranks, threads in plan for repeat in range(1, repeats + 1)
+                     for suffix in (".log", ".meta.json")}
+    found_logs = {path.relative_to(base / "raw").as_posix() for path in (base / "raw").glob("*/run*")
+                  if path.name.endswith((".log", ".meta.json"))}
+    require(expected_logs == found_logs, "raw run file set differs from configuration plan")
 
-    require(all(len(timings) == repeats for timings in groups.values()), "incomplete CPU repetition plan")
-    medians = {key: statistics.median(timings.values()) for key, timings in groups.items()}
-    rows = []
-    for (mode, ranks, threads), median in sorted(medians.items()):
+    results = {}
+    medians = {key: statistics.median(run[0] for run in runs.values()) for key, runs in groups.items()}
+    for key, runs in sorted(groups.items()):
+        mode, ranks, threads = key
         baseline = (mode, 1, 1)
         require(baseline in medians, f"missing one-core baseline: {mode}")
         cpus = ranks * threads
+        median = medians[key]
         speedup = medians[baseline] / median
-        rows.append(dict(mode=mode, ranks=ranks, threads=threads, cpus=cpus,
-                         median_seconds=median, speedup=speedup, efficiency=speedup / cpus))
-    return {"scope": "historical CPU timing and parity records", "environment": env, "rows": rows}
+        samples = [elapsed for elapsed, _, _ in runs.values()]
+        stage_medians = {name: statistics.median(run[2][name] for run in runs.values())
+                         for name in next(iter(runs.values()))[2]}
+        results[key] = dict(
+            mode=mode, ranks=ranks, threads=threads, cpus=cpus, median_seconds=median,
+            min_seconds=min(samples), max_seconds=max(samples), speedup=speedup, efficiency=speedup / cpus,
+            max_pagerank_diff=max(run[1] for run in runs.values()), median_timings_sec=stage_medians,
+        )
+    reconcile_scaling(base / "scaling.csv", results, repeats)
+
+    job = env["slurm_job_id"]
+    require(job == "none" or re.fullmatch(r"\d+", job), "invalid Slurm job ID")
+    job_log = base / f"slurm-role3-{job}.out"
+    job_log_verified = job_log.is_file()
+    if job_log_verified:
+        log = job_log.read_text(encoding="utf-8")
+        passes = re.findall(r"^PASS: (\w+) ranks=(\d+) threads=(\d+) repeat=(\d+)$", log, re.M)
+        reported = {(mode, int(ranks), int(threads), int(repeat)) for mode, ranks, threads, repeat in passes}
+        expected = {(*key, repeat) for key in plan for repeat in range(1, repeats + 1)}
+        require(reported == expected and len(passes) == len(expected) and not re.search(r"^FAIL:", log, re.M),
+                "Slurm transcript does not confirm the entire run plan")
+        require(log.rstrip().endswith(f"Benchmark results: results/role3/{base.name}"),
+                "Slurm transcript does not identify this benchmark directory")
+
+    manifest = base / "SHA256SUMS"
+    entries = checksum_entries(manifest) if manifest.is_file() else {}
+    if manifest.is_file():
+        expected_files = {path.relative_to(base).as_posix() for path in base.rglob("*")
+                          if path.is_file() and path != manifest}
+        require(entries.keys() == expected_files, "CPU transfer manifest coverage differs from bundle contents")
+        check_files(base, entries)
+
+    limitations = [
+        "Historical parity transcripts were audited; benchmark feature CSVs and binaries were not supplied.",
+        "Allocation and submission-time commit cannot be independently established from this bundle.",
+    ]
+    if not job_log_verified:
+        limitations.append("No matching Slurm transcript was supplied.")
+    if not entries:
+        limitations.append("No transfer checksum manifest was supplied.")
+    if input_match is None:
+        limitations.append("No independent Role 6 input hashes were available for comparison.")
+    return {
+        "scope": "historical Role 3 benchmark audit",
+        "environment": env, "input_hashes_match_independent_run": input_match,
+        "slurm_transcript_verified": job_log_verified, "transfer_entries": len(entries),
+        "repetitions": repeats, "reference_rows": reference_meta["n_nodes"], "parity_runs": len(plan) * repeats,
+        "reported_scaling_verified": True, "limitations": limitations, "rows": list(results.values()),
+    }
 
 
 def audit(check, path, root, *args):
@@ -411,14 +701,24 @@ def main():
 
     root = args.root.resolve()
     data = audit(dataset, root / "data", root)
+    reproduction_path = root / "ROLE6/evidence/elliptic_openmp_20261213/manifest.json"
+    reproduction = None
+    if reproduction_path.is_file():
+        independent = audit(independent_record, reproduction_path.parent, root)
+        if independent["status"] == "pass":
+            reproduction = independent["manifest"]
     report = {
         "dataset": data,
         "reference": audit(reference, root / "results/role2", root, data),
         "gnn": audit(gnn, root / "role4_GNN_Training/evidence", root, data),
+        "gnn_ablation": audit(gnn_ablation, root / "role4_GNN_Training/evidence/ablation_45170",
+                              root, data, reproduction),
     }
+    if reproduction_path.is_file():
+        report["independent_openmp"] = independent
     runs = [args.cpu.resolve()] if args.cpu else sorted((root / "results/role3").glob("bench_*/"))
     if runs:
-        report.update({f"cpu:{run.name}": audit(cpu, run, root) for run in runs})
+        report.update({f"cpu:{run.name}": audit(cpu, run, root, data, reproduction) for run in runs})
     else:
         report["cpu"] = {"status": "pending", "reason": "No Role 3 benchmark directory found"}
     report["role5"] = audit(role5_release, root / "ROLE5/release/MANIFEST.json", root, root)

@@ -1,0 +1,4 @@
+mode=mpi ranks=1 threads=1
+executable=ROLE3/mpi_graphfeat
+mpi_graphfeat: 203769 nodes, 49 steps, 1 ranks x 1 threads, 234355 directed / 234355 undirected edges; total 0.412 s
+PASS: 203769 rows, max |pagerank diff| = 0.000e+00

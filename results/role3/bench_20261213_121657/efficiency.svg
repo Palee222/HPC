@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:Arial,sans-serif;font-size:13px}.axis{stroke:#222;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.series{fill:none;stroke-width:2.5}</style>
+<text x="460" y="24" text-anchor="middle" font-size="18">Parallel efficiency</text>
+<line class="grid" x1="78.0" y1="468.0" x2="848.0" y2="468.0"/>
+<text x="70.0" y="472.0" text-anchor="end">0.00</text>
+<line class="grid" x1="78.0" y1="384.0" x2="848.0" y2="384.0"/>
+<text x="70.0" y="388.0" text-anchor="end">0.22</text>
+<line class="grid" x1="78.0" y1="300.0" x2="848.0" y2="300.0"/>
+<text x="70.0" y="304.0" text-anchor="end">0.44</text>
+<line class="grid" x1="78.0" y1="216.0" x2="848.0" y2="216.0"/>
+<text x="70.0" y="220.0" text-anchor="end">0.66</text>
+<line class="grid" x1="78.0" y1="132.0" x2="848.0" y2="132.0"/>
+<text x="70.0" y="136.0" text-anchor="end">0.88</text>
+<line class="grid" x1="78.0" y1="48.0" x2="848.0" y2="48.0"/>
+<text x="70.0" y="52.0" text-anchor="end">1.10</text>
+<line class="grid" x1="78.0" y1="48.0" x2="78.0" y2="468.0"/>
+<text x="78.0" y="488.0" text-anchor="middle">1</text>
+<line class="grid" x1="129.3" y1="48.0" x2="129.3" y2="468.0"/>
+<text x="129.3" y="488.0" text-anchor="middle">2</text>
+<line class="grid" x1="232.0" y1="48.0" x2="232.0" y2="468.0"/>
+<text x="232.0" y="488.0" text-anchor="middle">4</text>
+<line class="grid" x1="437.3" y1="48.0" x2="437.3" y2="468.0"/>
+<text x="437.3" y="488.0" text-anchor="middle">8</text>
+<line class="grid" x1="848.0" y1="48.0" x2="848.0" y2="468.0"/>
+<text x="848.0" y="488.0" text-anchor="middle">16</text>
+<line class="axis" x1="78.0" y1="48.0" x2="78.0" y2="468.0"/>
+<line class="axis" x1="78.0" y1="468.0" x2="848.0" y2="468.0"/>
+<text x="463" y="525" text-anchor="middle">CPU cores</text>
+<text transform="translate(18 260) rotate(-90)" text-anchor="middle">efficiency</text>
+<line x1="78.0" y1="86.2" x2="848.0" y2="86.2" stroke="#777" stroke-dasharray="6 5"/>
+<polyline class="series" stroke="#2563eb" points="78.0,86.2 129.3,242.8 232.0,328.0 437.3,391.8 848.0,430.2 "/>
+<circle cx="78.0" cy="86.2" r="4" fill="#2563eb"/>
+<circle cx="129.3" cy="242.8" r="4" fill="#2563eb"/>
+<circle cx="232.0" cy="328.0" r="4" fill="#2563eb"/>
+<circle cx="437.3" cy="391.8" r="4" fill="#2563eb"/>
+<circle cx="848.0" cy="430.2" r="4" fill="#2563eb"/>
+<polyline class="series" stroke="#dc2626" points="78.0,86.2 129.3,274.8 232.0,366.5 437.3,411.6 848.0,438.3 "/>
+<circle cx="78.0" cy="86.2" r="4" fill="#dc2626"/>
+<circle cx="129.3" cy="274.8" r="4" fill="#dc2626"/>
+<circle cx="232.0" cy="366.5" r="4" fill="#dc2626"/>
+<circle cx="437.3" cy="411.6" r="4" fill="#dc2626"/>
+<circle cx="848.0" cy="438.3" r="4" fill="#dc2626"/>
+<polyline class="series" stroke="#059669" points="78.0,86.2 129.3,274.3 232.0,350.8 437.3,405.8 848.0,431.2 "/>
+<circle cx="78.0" cy="86.2" r="4" fill="#059669"/>
+<circle cx="129.3" cy="274.3" r="4" fill="#059669"/>
+<circle cx="232.0" cy="350.8" r="4" fill="#059669"/>
+<circle cx="437.3" cy="405.8" r="4" fill="#059669"/>
+<circle cx="848.0" cy="431.2" r="4" fill="#059669"/>
+<line x1="650.0" y1="496" x2="670.0" y2="496" stroke="#2563eb" stroke-width="3"/>
+<text x="675.0" y="500">openmp</text>
+<line x1="730.0" y1="496" x2="750.0" y2="496" stroke="#dc2626" stroke-width="3"/>
+<text x="755.0" y="500">mpi</text>
+<line x1="810.0" y1="496" x2="830.0" y2="496" stroke="#059669" stroke-width="3"/>
+<text x="835.0" y="500">hybrid</text>
+</svg>

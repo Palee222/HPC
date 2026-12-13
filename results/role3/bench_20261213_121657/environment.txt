@@ -1,0 +1,15 @@
+date: 2026-12-13T12:16:58+01:00
+host: fortran
+os: Linux fortran 6.17.2-1-pve #1 SMP PREEMPT_DYNAMIC PMX 6.17.2-1 (2025-10-21T11:55Z) x86_64 AMD EPYC 9755 128-Core Processor AuthenticAMD GNU/Linux
+compiler: gcc (GCC) 12.3.0
+mpi_compiler: gcc (GCC) 12.3.0
+mpi_runtime: mpiexec (OpenRTE) 4.1.5
+cflags: compiler default
+openmp_flags: compiler default
+slurm_job_id: 45267
+repetitions: 3
+allow_oversubscribe: 0
+mapping_sha256: 3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df
+edges_sha256: cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c
+omp_places: cores
+omp_proc_bind: close
