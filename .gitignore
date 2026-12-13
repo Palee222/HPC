@@ -21,3 +21,13 @@ data/validation_report.json
 
 # Raw dataset
 elliptic_bitcoin_dataset/
+
+# Role 5 pipeline outputs (regenerate with ROLE5/pipeline.sh; logs and manifests are kept)
+results/role5/**/*.csv
+results/role5/**/*.npy
+results/role5/run_*/
+results/role5/smoke_*/
+ROLE3/openmp_graphfeat
+ROLE3/mpi_graphfeat
+ROLE3/speedupplots
+.DS_Store

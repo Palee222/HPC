@@ -1,0 +1,35 @@
+2026-11-22T16:44:13+01:00
+Git commit: unavailable (no Git checkout or commit)
+Python 3.11.18
+torch 2.10.0+cu128 CUDA build 12.8 mpi4py 4.1.2
+JobId=35065 JobName=role4-1plus1
+   UserId=hpca13(1000150) GroupId=Domain Users(1000000) MCS_label=N/A
+   Priority=9112 Nice=0 Account=hpcclass QOS=student-3gpu
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:09 TimeLimit=08:00:00 TimeMin=N/A
+   SubmitTime=2026-11-22T12:14:47 EligibleTime=2026-11-22T12:14:47
+   AccrueTime=2026-11-22T12:14:47
+   StartTime=2026-11-22T16:44:10 EndTime=2026-11-23T00:44:10 Deadline=N/A
+   PreemptEligibleTime=2026-11-22T16:59:10 PreemptTime=None
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-22T16:44:10 Scheduler=Main
+   Partition=gpu AllocNode:Sid=rust:39298
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=fortran,haskell
+   BatchHost=fortran
+   NumNodes=2 NumCPUs=8 NumTasks=2 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=8,mem=64G,node=2,billing=8,gres/gpu=2
+   AllocTRES=cpu=8,mem=64G,node=2,billing=8,gres/gpu=2
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=32G MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=YES Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/hpca13/group_project/role4_GNN_Training/submit_1plus1.sbatch
+   WorkDir=/home/hpca13/group_project
+   StdErr=/home/hpca13/group_project/role4-1plus1-35065.out
+   StdIn=/dev/null
+   StdOut=/home/hpca13/group_project/role4-1plus1-35065.out
+   TresBind=gres/gpu:per_task:1
+   TresPerTask=cpu=4,gres/gpu=1
+   
+

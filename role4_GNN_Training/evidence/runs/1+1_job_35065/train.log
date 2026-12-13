@@ -1,0 +1,96 @@
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      fortran
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      fortran
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      haskell
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+A requested component was not found, or was unable to be opened.  This
+means that this component is either not installed or is unable to be
+used on your system (e.g., sometimes this means that shared libraries
+that the component requires are unable to be found/loaded).  Note that
+PMIX stopped checking at the first component that it did not find.
+
+Host:      haskell
+Framework: gds
+Component: shmem2
+--------------------------------------------------------------------------
+
+{"rank": 1, "host": "haskell", "visible_gpu": "0"}
+{"nodes": 203769, "labeled": [29894, 7829, 8841], "rank_count": 2, "batch": 384, "split_policy": "role1", "host": "fortran"}
+{"rank": 0, "host": "fortran", "visible_gpu": "0"}
+{"epoch": 1, "loss": 0.4173024006478198, "validation_f1": 0.37025147137506687, "threshold": 0.6500000000000001, "epoch_seconds": 5.297416880726814, "mpi_gradient_seconds": 4.619589735288173, "gpu_peak_mib": 56.57568359375}
+{"epoch": 2, "loss": 0.25581730766729877, "validation_f1": 0.4287099903006789, "threshold": 0.8, "epoch_seconds": 1.959222317673266, "mpi_gradient_seconds": 0.8166329064406455, "gpu_peak_mib": 56.57568359375}
+{"epoch": 3, "loss": 0.2266711031461691, "validation_f1": 0.4455535390199637, "threshold": 0.3, "epoch_seconds": 1.9626427660696208, "mpi_gradient_seconds": 0.8190202144905925, "gpu_peak_mib": 57.67041015625}
+{"epoch": 4, "loss": 0.21653922095701292, "validation_f1": 0.48584662892434377, "threshold": 0.35000000000000003, "epoch_seconds": 1.9569087950512767, "mpi_gradient_seconds": 0.8283457644283772, "gpu_peak_mib": 58.16552734375}
+{"epoch": 5, "loss": 0.19947761548804, "validation_f1": 0.4788571428571428, "threshold": 0.5, "epoch_seconds": 1.9455555616877973, "mpi_gradient_seconds": 0.8081795605830848, "gpu_peak_mib": 58.21728515625}
+{"epoch": 6, "loss": 0.19248343655815373, "validation_f1": 0.5472263868065967, "threshold": 0.6500000000000001, "epoch_seconds": 1.9564312030561268, "mpi_gradient_seconds": 0.8230897351168096, "gpu_peak_mib": 58.21728515625}
+{"epoch": 7, "loss": 0.1778329811119414, "validation_f1": 0.5784615384615384, "threshold": 0.45, "epoch_seconds": 1.9640015526674688, "mpi_gradient_seconds": 0.8336110063828528, "gpu_peak_mib": 58.21728515625}
+{"epoch": 8, "loss": 0.17013106195183544, "validation_f1": 0.4813953488372093, "threshold": 0.2, "epoch_seconds": 1.9413726646453142, "mpi_gradient_seconds": 0.8103187261149287, "gpu_peak_mib": 58.21728515625}
+{"epoch": 9, "loss": 0.16424449513871947, "validation_f1": 0.4631348989623157, "threshold": 0.2, "epoch_seconds": 1.9529998702928424, "mpi_gradient_seconds": 0.8148768935352564, "gpu_peak_mib": 58.21728515625}
+{"epoch": 10, "loss": 0.16016599023109906, "validation_f1": 0.588144726712856, "threshold": 0.6000000000000001, "epoch_seconds": 1.9470212860032916, "mpi_gradient_seconds": 0.8138172724284232, "gpu_peak_mib": 58.21728515625}
+{"epoch": 11, "loss": 0.15659332594701222, "validation_f1": 0.5985185185185186, "threshold": 0.6500000000000001, "epoch_seconds": 1.9531629630364478, "mpi_gradient_seconds": 0.8189121298491955, "gpu_peak_mib": 58.21728515625}
+{"epoch": 12, "loss": 0.13986089883686662, "validation_f1": 0.6174183514774495, "threshold": 0.6500000000000001, "epoch_seconds": 1.9487474169582129, "mpi_gradient_seconds": 0.8149360241368413, "gpu_peak_mib": 58.21728515625}
+{"epoch": 13, "loss": 0.146659485318444, "validation_f1": 0.5968, "threshold": 0.55, "epoch_seconds": 3.450330202933401, "mpi_gradient_seconds": 2.3213878790847957, "gpu_peak_mib": 58.21728515625}
+{"epoch": 14, "loss": 0.14328470037548574, "validation_f1": 0.6076335877862595, "threshold": 0.5, "epoch_seconds": 1.9997846730984747, "mpi_gradient_seconds": 0.8720304304733872, "gpu_peak_mib": 58.21728515625}
+{"epoch": 15, "loss": 0.13449726461783632, "validation_f1": 0.6277258566978193, "threshold": 0.5, "epoch_seconds": 3.559803359210491, "mpi_gradient_seconds": 2.4399201218038797, "gpu_peak_mib": 58.21728515625}
+{"epoch": 16, "loss": 0.13926995995563346, "validation_f1": 0.6202346041055717, "threshold": 0.5, "epoch_seconds": 2.015309381298721, "mpi_gradient_seconds": 0.8872511559166014, "gpu_peak_mib": 58.21728515625}
+{"epoch": 17, "loss": 0.1334899091101312, "validation_f1": 0.6203288490284006, "threshold": 0.35000000000000003, "epoch_seconds": 2.008045150898397, "mpi_gradient_seconds": 0.8825082271359861, "gpu_peak_mib": 58.21728515625}
+{"epoch": 18, "loss": 0.13358728626331726, "validation_f1": 0.5979703356752537, "threshold": 0.45, "epoch_seconds": 1.9581934441812336, "mpi_gradient_seconds": 0.8296715472824872, "gpu_peak_mib": 58.21728515625}
+{"epoch": 19, "loss": 0.1390077793946514, "validation_f1": 0.6090404440919904, "threshold": 0.6000000000000001, "epoch_seconds": 1.9624791820533574, "mpi_gradient_seconds": 0.8330038473941386, "gpu_peak_mib": 58.21728515625}
+{"epoch": 20, "loss": 0.13060119138522583, "validation_f1": 0.6380090497737556, "threshold": 0.45, "epoch_seconds": 1.9547014068812132, "mpi_gradient_seconds": 0.8196426131762564, "gpu_peak_mib": 58.21728515625}
+{"epoch": 21, "loss": 0.12246983986976859, "validation_f1": 0.6314176245210728, "threshold": 0.5, "epoch_seconds": 1.956136257853359, "mpi_gradient_seconds": 0.8137371735647321, "gpu_peak_mib": 58.21728515625}
+{"epoch": 22, "loss": 0.12991914036986116, "validation_f1": 0.646795827123696, "threshold": 0.6000000000000001, "epoch_seconds": 1.9525550878606737, "mpi_gradient_seconds": 0.8181428797543049, "gpu_peak_mib": 58.21728515625}
+{"epoch": 23, "loss": 0.11908259087955797, "validation_f1": 0.5945945945945945, "threshold": 0.4, "epoch_seconds": 1.9653046536259353, "mpi_gradient_seconds": 0.8455874281935394, "gpu_peak_mib": 58.21728515625}
+{"epoch": 24, "loss": 0.12361537045859672, "validation_f1": 0.5304755525787006, "threshold": 0.5, "epoch_seconds": 1.9654115210287273, "mpi_gradient_seconds": 0.8407844696193933, "gpu_peak_mib": 58.21728515625}
+{"epoch": 25, "loss": 0.12024663562898512, "validation_f1": 0.6426999266324285, "threshold": 0.2, "epoch_seconds": 1.9572176039218903, "mpi_gradient_seconds": 0.8152095773257315, "gpu_peak_mib": 58.21728515625}
+{"epoch": 26, "loss": 0.11173137853091414, "validation_f1": 0.5914634146341464, "threshold": 0.5, "epoch_seconds": 1.962431367021054, "mpi_gradient_seconds": 0.8117901342920959, "gpu_peak_mib": 58.21728515625}
+{"epoch": 27, "loss": 0.11179019346252664, "validation_f1": 0.6008032128514056, "threshold": 0.7000000000000001, "epoch_seconds": 1.9465883313678205, "mpi_gradient_seconds": 0.8005451313219965, "gpu_peak_mib": 58.21728515625}
+{"epoch": 28, "loss": 0.11471668176062695, "validation_f1": 0.6114369501466276, "threshold": 0.5, "epoch_seconds": 1.9621461448259652, "mpi_gradient_seconds": 0.8178066024556756, "gpu_peak_mib": 58.21728515625}
+{"epoch": 29, "loss": 0.11253938533656009, "validation_f1": 0.6758620689655173, "threshold": 0.55, "epoch_seconds": 1.9469328038394451, "mpi_gradient_seconds": 0.8081664857454598, "gpu_peak_mib": 58.21728515625}
+{"epoch": 30, "loss": 0.10948701880194923, "validation_f1": 0.6333333333333334, "threshold": 0.3, "epoch_seconds": 3.499742696993053, "mpi_gradient_seconds": 2.3450868339277804, "gpu_peak_mib": 58.21728515625}
+{"epoch": 31, "loss": 0.10903048336312368, "validation_f1": 0.6203438395415473, "threshold": 0.4, "epoch_seconds": 1.945887628942728, "mpi_gradient_seconds": 0.7978549972176552, "gpu_peak_mib": 58.21728515625}
+{"epoch": 32, "loss": 0.10416763566144101, "validation_f1": 0.631578947368421, "threshold": 0.6000000000000001, "epoch_seconds": 1.9370607906021178, "mpi_gradient_seconds": 0.7884732144884765, "gpu_peak_mib": 58.21728515625}
+{"epoch": 33, "loss": 0.10951614370206733, "validation_f1": 0.6587112171837708, "threshold": 0.35000000000000003, "epoch_seconds": 1.9589830487966537, "mpi_gradient_seconds": 0.8260184647515416, "gpu_peak_mib": 58.21728515625}
+{"epoch": 34, "loss": 0.10618231895488578, "validation_f1": 0.6430635838150289, "threshold": 0.35000000000000003, "epoch_seconds": 1.944589535240084, "mpi_gradient_seconds": 0.797888454515487, "gpu_peak_mib": 58.21728515625}
+{"epoch": 35, "loss": 0.10104442866785186, "validation_f1": 0.5847860538827258, "threshold": 0.35000000000000003, "epoch_seconds": 1.9417900391854346, "mpi_gradient_seconds": 0.8048542374745011, "gpu_peak_mib": 58.21728515625}
+{"epoch": 36, "loss": 0.10685129004058899, "validation_f1": 0.5871698113207546, "threshold": 0.15000000000000002, "epoch_seconds": 1.9425107389688492, "mpi_gradient_seconds": 0.7956728162243962, "gpu_peak_mib": 58.21728515625}
+{"epoch": 37, "loss": 0.0977652244656891, "validation_f1": 0.6025641025641025, "threshold": 0.35000000000000003, "epoch_seconds": 1.9424630543217063, "mpi_gradient_seconds": 0.8044409356079996, "gpu_peak_mib": 58.21728515625}
+{"epoch": 38, "loss": 0.10121856915292801, "validation_f1": 0.6409495548961425, "threshold": 0.25, "epoch_seconds": 1.9627756187692285, "mpi_gradient_seconds": 0.8146184775978327, "gpu_peak_mib": 58.21728515625}
+{"epoch": 39, "loss": 0.09961858957812383, "validation_f1": 0.6040931545518702, "threshold": 0.7500000000000001, "epoch_seconds": 1.9586941520683467, "mpi_gradient_seconds": 0.8096302472986281, "gpu_peak_mib": 58.21728515625}
+{"epoch": 40, "loss": 0.09929730767359982, "validation_f1": 0.6429752066115703, "threshold": 0.5, "epoch_seconds": 1.944725382141769, "mpi_gradient_seconds": 0.8024598974734545, "gpu_peak_mib": 58.21728515625}
+{"epoch": 41, "loss": 0.09274346647518021, "validation_f1": 0.6261538461538461, "threshold": 0.25, "epoch_seconds": 1.9523093397729099, "mpi_gradient_seconds": 0.8073206963017583, "gpu_peak_mib": 58.21728515625}
+{"epoch": 42, "loss": 0.09918770479497971, "validation_f1": 0.6303116147308782, "threshold": 0.15000000000000002, "epoch_seconds": 1.9569614119827747, "mpi_gradient_seconds": 0.8161578443832695, "gpu_peak_mib": 58.21728515625}
+{"epoch": 43, "loss": 0.0960109294331693, "validation_f1": 0.6102212051868803, "threshold": 0.4, "epoch_seconds": 1.9575969139114022, "mpi_gradient_seconds": 0.8220801521092653, "gpu_peak_mib": 58.21728515625}
+{"epoch": 44, "loss": 0.10338687625798312, "validation_f1": 0.6383296047725578, "threshold": 0.6500000000000001, "epoch_seconds": 1.9349725330248475, "mpi_gradient_seconds": 0.7982885255478323, "gpu_peak_mib": 58.21728515625}
+{"test": {"tp": 154, "tn": 8352, "fp": 81, "fn": 254, "precision": 0.6553191489361702, "recall": 0.37745098039215685, "f1": 0.4790046656298601, "support_illicit": 408, "support_licit": 8433}, "best_epoch": 29, "threshold": 0.55, "split_counts": [136265, 30680, 36824], "labeled_counts": [29894, 7829, 8841], "mpi_ranks": 2, "host": "fortran", "torch_version": "2.10.0+cu128", "seed": 42, "data_sha256": {"data/transaction_mapping.csv": "3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df", "data/node_labels.csv": "caf43e722e7034903ea830fc0b32001c13ef31385ddf1f1ea05228a476829d94", "data/node_edges.csv": "cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c", "elliptic_bitcoin_dataset/elliptic_txs_features.csv": "fd7f83573443c9e302e371d3f110e3b6224160f5d1ed8a287757936127800ff0"}}

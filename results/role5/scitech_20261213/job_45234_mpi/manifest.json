@@ -1,0 +1,98 @@
+{
+  "kind": "role5-pipeline-run",
+  "created": "2026-12-13T04:13:48Z",
+  "run_dir": "results/role5/job_45234_mpi",
+  "git_commit": "49933a324b3231024877e8262f4c98a53ec011c5",
+  "git_dirty": "no",
+  "environment": {
+    "date": "2026-12-13T04:13:40Z",
+    "host": "fortran",
+    "os": "Linux 6.17.2-1-pve x86_64",
+    "git_commit": "49933a324b3231024877e8262f4c98a53ec011c5",
+    "git_dirty": "no",
+    "command": "bash ROLE5/pipeline.sh --mode mpi --data data --elliptic --out results/role5/job_45234_mpi --ranks 4 --threads 4",
+    "compiler": "gcc (GCC) 12.3.0",
+    "cflags": "-O2 -std=c11 -Wall -Wextra -Wpedantic (Makefile default)",
+    "openmp_flags": "-fopenmp (Makefile default)",
+    "mpi_compiler": "gcc (GCC) 12.3.0",
+    "mpi_runtime": "mpiexec (OpenRTE) 4.1.5",
+    "python": "Python 3.11.3",
+    "numpy": "1.25.1",
+    "slurm_job_id": "45234",
+    "ompi_mca": "pml=ob1 btl=self,vader,tcp",
+    "slurm_nodelist": "fortran,haskell",
+    "slurm_resources": "nodes=2 ntasks=4 cpus_per_task=4 mem_per_node=8192",
+    "modules": "GCCcore/12.3.0:GCC/12.3.0:numactl/2.0.16-GCCcore-12.3.0:libxml2/2.11.4-GCCcore-12.3.0:libpciaccess/0.17-GCCcore-12.3.0:hwloc/2.9.1-GCCcore-12.3.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-12.3.0:UCX/1.14.1-GCCcore-12.3.0:libfabric/1.18.0-GCCcore-12.3.0:PMIx/4.2.4-GCCcore-12.3.0:UCC/1.2.0-GCCcore-12.3.0:OpenBLAS/0.3.23-GCC-12.3.0:FlexiBLAS/3.3.1-GCC-12.3.0:FFTW/3.3.10-GCC-12.3.0:gfbf/2023a:Tcl/8.6.13-GCCcore-12.3.0:SQLite/3.42.0-GCCcore-12.3.0:libffi/3.4.4-GCCcore-12.3.0:Python/3.11.3-GCCcore-12.3.0:cffi/1.15.1-GCCcore-12.3.0:cryptography/41.0.1-GCCcore-12.3.0:virtualenv/20.23.1-GCCcore-12.3.0:Python-bundle-PyPI/2023.06-GCCcore-12.3.0:pybind11/2.11.1-GCCcore-12.3.0:OpenMPI/4.1.5-GCC-12.3.0:SciPy-bundle/2023.07-gfbf-2023a",
+    "mode": "mpi",
+    "ranks": "4",
+    "threads": "4",
+    "data_dir": "data",
+    "elliptic_checks": "1",
+    "mapping_sha256": "3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df",
+    "edges_sha256": "cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c"
+  },
+  "contracts": {
+    "data_schema": "1.0",
+    "feature_contract": "role2-v1",
+    "adapter": "role5-adapter-v1"
+  },
+  "inputs": {
+    "data/transaction_mapping.csv": "3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df",
+    "data/node_labels.csv": "caf43e722e7034903ea830fc0b32001c13ef31385ddf1f1ea05228a476829d94",
+    "data/node_edges.csv": "cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c",
+    "data/node_splits.csv": "08b2a69b76a0c39011311d1d21d286af0c8ed9bdceca1f81b8f0738fabc43918",
+    "data/node_masks.csv": "6534616e55b409a2f0e386d188f751a9edaa69cb80ee1f515d2275788597f5b0"
+  },
+  "outputs": {
+    "check_data.json": "6677fdf975623796b374db9fe2666bc4c910cb9ca44ccb6aeff2497945e02368",
+    "check_features.json": "3e542cd468567b16e7678b5eba4fb566d4192b44b6a9b921b88bb7ef86affd4e",
+    "check_tensor.json": "2b032ada7a4acc308b091a3d64c76ad7985f25b2269d21c0b4e079a01731cbd5",
+    "environment.txt": "322e9b8e7a5b2482b6dd02ea46cd26d5642c9dcc1f48a3a599c28e6ba94e5560",
+    "features.csv": "567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f",
+    "features.meta.json": "736d212a05c2a57c1cb2986e87dfc6055bcdbc79ee6f6067e0b312eb24b6ea19",
+    "graph_features.json": "ecc65e5d2069b72f1970739bb1d97f5681761cf7bb760ff6bd7e2a09f0a1cea3",
+    "graph_features.npy": "07ea5e80bb2f8ca01f2f4b3aabee55563114064ee9d93557621e68097514ef77",
+    "parity.txt": "1831feae1c40d6ba63f3e7ef5544e7e37f43dd62ff9d5954b4cae9050b4f6f10",
+    "reference.csv": "567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f",
+    "reference.meta.json": "b0d3799253b52bbd3176946e2cd974982599455531c33399f78925f6ead05ca9",
+    "reference_sha256.txt": "1a201f4c40dc61a4c9a11965fb6037d5e2aa9822f01693a6ba0177b38539c8f9"
+  },
+  "checks": {
+    "data": {
+      "passed": 25,
+      "failed": 0
+    },
+    "features": {
+      "passed": 15,
+      "failed": 0
+    },
+    "tensor": {
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "parity": "PASS: 203769 rows, max |pagerank diff| = 0.000e+00",
+  "reference_vs_recorded_sha256": "DIFFERENT: reference sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f, recorded 464557e0af40e7688d33ba13643c19fc96ae6c345aaa69287babf3c7f40d0aed (compiler/platform, see slurm/role2_reference.sbatch)",
+  "model_tensor": {
+    "file": "graph_features.npy",
+    "shape": [
+      203769,
+      11
+    ],
+    "dtype": "float64",
+    "columns": [
+      "in_degree",
+      "out_degree",
+      "total_degree",
+      "undirected_degree",
+      "nbr_deg_mean",
+      "nbr_deg_max",
+      "two_hop_reach",
+      "triangles",
+      "clustering",
+      "component_size",
+      "pagerank"
+    ]
+  },
+  "status": "pass"
+}
