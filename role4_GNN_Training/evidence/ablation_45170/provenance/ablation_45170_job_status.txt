@@ -1,0 +1,14 @@
+JobID                         JobName      State ExitCode    Elapsed 
+------------ ------------------------ ---------- -------- ---------- 
+45168                role4-ablation-1  COMPLETED      0:0   00:01:10 
+45168.batch                     batch  COMPLETED      0:0   00:01:10 
+45168.0                     apptainer  COMPLETED      0:0   00:00:05 
+45168.1                     apptainer  COMPLETED      0:0   00:00:25 
+45168.2                     apptainer  COMPLETED      0:0   00:00:05 
+45168.3                     apptainer  COMPLETED      0:0   00:00:19 
+45170                role4-ablation-1  COMPLETED      0:0   00:03:42 
+45170.batch                     batch  COMPLETED      0:0   00:03:42 
+45170.0                     apptainer  COMPLETED      0:0   00:00:05 
+45170.1                     apptainer  COMPLETED      0:0   00:01:08 
+45170.2                     apptainer  COMPLETED      0:0   00:00:05 
+45170.3                     apptainer  COMPLETED      0:0   00:02:08 

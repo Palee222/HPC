@@ -1,0 +1,16 @@
+{
+  "layout": "1",
+  "allreduce_sum": 1.0,
+  "mpi_library": "Open MPI v4.1.6, package: Open MPI root@rust Distribution, ident: 4.1.6, repo rev: v4.1.6, Sep 30, 2023\u0000",
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "placement": [
+    {
+      "rank": 0,
+      "host": "fortran",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "gpu_uuid": "a936256a-e7d4-fcf5-960f-e02ed6390d40",
+      "cuda_visible_devices": "0"
+    }
+  ]
+}

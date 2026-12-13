@@ -53,11 +53,18 @@ if [[ -n "${APPTAINER_IMAGE:-}" || "${PROBE_ONLY:-0}" == 1 ]]; then
     fi
 fi
 
-srun --gpu-bind=single:1 --kill-on-bad-exit=1 "${python_cmd[@]}" role4_GNN_Training/src/train.py \
+extra_args=()
+if [[ -n "${STRUCTURAL_TENSOR:-}" ]]; then
+    extra_args+=(--structural-tensor "$STRUCTURAL_TENSOR")
+fi
+if [[ "${SMOKE:-0}" == 1 ]]; then
+    extra_args+=(--smoke)
+fi
+srun --gpu-bind=single:1 --kill-on-bad-exit=1 "${python_cmd[@]}" -m mpi4py role4_GNN_Training/src/train.py \
     --root . --output "$OUTPUT" \
     --split-policy "${SPLIT_POLICY:-role1}" \
     --epochs "${EPOCHS:-100}" --patience "${PATIENCE:-15}" \
     --global-batch "${GLOBAL_BATCH:-384}" --seed "${SEED:-42}" \
-    ${SMOKE:+--smoke} > "$OUTPUT/train.log" 2>&1
+    "${extra_args[@]}" > "$OUTPUT/train.log" 2>&1
 
 echo "Finished. Outputs: $OUTPUT"

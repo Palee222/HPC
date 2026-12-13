@@ -68,5 +68,5 @@ For a cluster with module names, export them before `sbatch`. To deliberately ru
 - The four-layer model has no two-layer control run yet. Do not claim that four layers improve detection until both are compared on the same split and budget.
 - The optional 90/5/5 split is by whole time step, so percentages are approximate (90.36/4.47/5.17); no time step is divided between sets. Its validation period has 7 illicit nodes, versus 675 in Role 1's split.
 - The validation/test predictions use deterministic sampled neighborhoods. A full-neighborhood evaluation may differ.
-- This initial baseline does not load Role 5's structural-feature tensor and therefore does not run the augmented ablation.
+- The trainer supports the validated structural-feature package through `--structural-tensor`. See [AUGMENTATION.md](AUGMENTATION.md) for preparation and paired Slurm runs. The archived results cover original features only.
 - The graph's same-step edges are assumed visible when predicting that time step; Role 1's final graph-visibility policy is still required.
