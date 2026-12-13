@@ -242,7 +242,7 @@ Proposed, not changed:
 ## Results on the real dataset
 
 Full Elliptic run in the container from a fresh clone
-([`results/role5/clean_run_b88a1fe1ca5c/`](../results/role5/clean_run_b88a1fe1ca5c/clean_run.log)):
+([`results/role5/clean_run_3516bc84b948/`](../results/role5/clean_run_3516bc84b948/clean_run.log)):
 raw checksums and Role 1's validation pass; all data, feature and tensor
 checks pass (203,769 nodes, 234,355 edges, 49 steps); OpenMP (8 threads) and
 MPI (4 ranks × 2 threads) both match the reference with a PageRank difference
