@@ -1,0 +1,26 @@
+Role 2 reference (src/reference/graphfeat) on the full Elliptic graph, two platforms
+date: 2026-12-13T04:07:43Z
+commit: d56262f8ce9c9d119460f16dc329808b9a96eee1
+input: raw CSVs match data/checksums.json; Role 1 scripts generated data/transaction_mapping.csv and data/node_edges.csv
+mapping_sha256: 3096dbbce857ef379752c679ee91a75c4e4e9dd4a331f91be63fb9d18b8bb0df
+edges_sha256: cf1f7c7123483b814214dc5218961fea083ba92ca2118eaa0305c58fc3697c7c
+
+macOS 26.6.2 arm64, Apple clang version 21.0.0 (clang-2100.0.123.102)
+  sha256 464557e0af40e7688d33ba13643c19fc96ae6c345aaa69287babf3c7f40d0aed
+  same as results/role2/elliptic_graph_features.sha256 (Role 2's laptop run): yes
+
+Ubuntu 24.04 aarch64 (env/Dockerfile), cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+  sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f
+
+SciTech (rust/fortran, EESSI 2023.06 zen2), gcc (GCC) 12.3.0, Slurm jobs 45233 and 45234
+  sha256 567d92a7770c61208fec46cef70c2b296ccca1775686e44ce490ac273959855f
+  same as the Ubuntu container: yes (see results/role5/scitech_20261213/)
+
+python3 tests/compare.py mac_reference.csv linux_reference.csv
+  PASS: 203769 rows, max |pagerank diff| = 6.040e-14
+columns whose printed value differs: pagerank in 100896 of 203769 rows; the other 10 columns are identical
+
+Both Linux GCC builds (12.3 on x86-64 SciTech, 13.3 on aarch64) give the same
+file. Apple clang rounds the PageRank sums differently in the last bits, as
+Role 2's note in slurm/role2_reference.sbatch expects. Parity (compare.py,
+1e-9) holds everywhere. On SciTech the expected checksum is 567d92a7...

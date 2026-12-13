@@ -1,0 +1,12 @@
+         JobID          JobName  Partition        State ExitCode    Elapsed   NNodes      NCPUS         NodeList     MaxRSS 
+-------------- ---------------- ---------- ------------ -------- ---------- -------- ---------- ---------------- ---------- 
+         45232      role5-smoke        cpu    COMPLETED      0:0   00:00:07        1          4          fortran            
+   45232.batch            batch               COMPLETED      0:0   00:00:07        1          4          fortran          0 
+       45232.0 openmp_graphfeat               COMPLETED      0:0   00:00:01        1          2          fortran      9100K 
+       45232.1    mpi_graphfeat               COMPLETED      0:0   00:00:01        1          4          fortran      8908K 
+         45233   role5-pipeline        cpu    COMPLETED      0:0   00:00:37        1         16          fortran            
+   45233.batch            batch               COMPLETED      0:0   00:00:37        1         16          fortran         4M 
+       45233.0    mpi_graphfeat               COMPLETED      0:0   00:00:01        1         16          fortran     15000K 
+         45234     role5-2nodes        cpu    COMPLETED      0:0   00:00:09        2         16  fortran,haskell            
+   45234.batch            batch               COMPLETED      0:0   00:00:09        1          8          fortran          0 
+       45234.0    mpi_graphfeat               COMPLETED      0:0   00:00:02        2         16  fortran,haskell     12908K 
