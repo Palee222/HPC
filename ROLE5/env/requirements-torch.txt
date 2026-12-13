@@ -1,0 +1,4 @@
+# Only for the optional model smoke step (ROLE5/model_smoke.py). CPU is enough.
+# Same torch release as Role 4's SIF (2.10.0+cu128); install the CPU build with
+#   pip install --index-url https://download.pytorch.org/whl/cpu -r ROLE5/env/requirements-torch.txt
+torch==2.10.0

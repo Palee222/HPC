@@ -1,0 +1,21 @@
+# Toolchain for SciTech. Source it before building or submitting:
+#   source ROLE5/env/modules.sh
+#
+# OpenMPI/4.1.6-GCC-13.2.0 is the module Role 4's MPI jobs ran with (see
+# role4_GNN_Training/evidence/runs/*/probe.log), and it loads GCC 13.2.0 with
+# it, so the C tools, mpi_graphfeat and Role 4's container all see the same
+# Open MPI. Override either variable if `module avail` shows other names.
+MPI_MODULE="${MPI_MODULE:-OpenMPI/4.1.6-GCC-13.2.0}"
+PYTHON_MODULE="${PYTHON_MODULE:-}"
+
+if type module >/dev/null 2>&1; then
+    module load "$MPI_MODULE"
+    [[ -z "$PYTHON_MODULE" ]] || module load "$PYTHON_MODULE"
+else
+    echo "modules.sh: no module command here, using the compilers on PATH" >&2
+fi
+export MPI_MODULE PYTHON_MODULE
+export CC="${CC:-gcc}" MPICC="${MPICC:-mpicc}"
+# Role 4's runs launched Open MPI through srun with PMIx. `srun --mpi=list`
+# shows what the cluster offers if this needs changing.
+export SLURM_MPI_TYPE="${SLURM_MPI_TYPE:-pmix}"
