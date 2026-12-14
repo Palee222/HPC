@@ -91,9 +91,10 @@ undirected ≤ total, two-hop ≥ degree, clustering in [0, 1], component ≥ 1)
 PageRank mean is 1 in every step (spec 3.1); optional metadata version and
 `--sha256` file.
 
-**Model tensor** (`validate.py tensor FILE.npy [--csv FILE]`): hash matches
-the sidecar, shape/dtype/columns as recorded, all finite, and every value
-equal to the CSV in the same row order.
+**Model tensor** (`validate.py tensor FILE.npy [--csv FILE] [--mapping FILE]`):
+hash matches the sidecar, shape/dtype/columns as recorded, all finite, every
+value equal to the CSV in the same row order, and the mapping the model uses
+has the sha256 recorded when the tensor was made.
 
 The smoke test feeds deliberately broken files to these checks (swapped rows,
 a NaN, missing rows, a tampered tensor, an edge from step 1 to step 49) and
@@ -114,8 +115,10 @@ features.
 sys.path.insert(0, "ROLE5")
 from adapter import load_graph_features
 
-g = load_graph_features("results/role5/run_.../graph_features.npy", n_nodes=len(x))
-# refuses the file if its hash, shape or row count does not match the sidecar
+g = load_graph_features("results/role5/run_.../graph_features.npy", n_nodes=len(x),
+                        mapping="data/transaction_mapping.csv")
+# refuses the file if its hash, shape or row count does not match the sidecar,
+# or if the mapping's sha256 differs from the one the tensor was built from
 ```
 
 `ROLE5/model_smoke.py` shows that this works with the current
@@ -239,7 +242,7 @@ Proposed, not changed:
 ## Results on the real dataset
 
 Full Elliptic run in the container from a fresh clone
-([`results/role5/clean_run_b88a1fe1ca5c/`](../results/role5/clean_run_b88a1fe1ca5c/clean_run.log)):
+([`results/role5/clean_run_3516bc84b948/`](../results/role5/clean_run_3516bc84b948/clean_run.log)):
 raw checksums and Role 1's validation pass; all data, feature and tensor
 checks pass (203,769 nodes, 234,355 edges, 49 steps); OpenMP (8 threads) and
 MPI (4 ranks × 2 threads) both match the reference with a PageRank difference

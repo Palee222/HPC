@@ -4,7 +4,7 @@
     python3 ROLE5/validate.py data     --data data [--elliptic] [--raw DIR]
     python3 ROLE5/validate.py features FEATURES.csv --mapping data/transaction_mapping.csv
                                        [--meta FILE] [--sha256 FILE] [--elliptic]
-    python3 ROLE5/validate.py tensor   graph_features.npy [--csv FEATURES.csv]
+    python3 ROLE5/validate.py tensor   graph_features.npy [--csv FEATURES.csv] [--mapping FILE]
 
 data      Role 1 contract: canonical IDs, labels, edges, splits and masks
 features  Role 2 contract: header, one row per node_id in order, aligned with
@@ -304,7 +304,7 @@ def check_features(c, features, mapping, meta=None, sha_file=None, elliptic=Fals
 
 # --------------------------------------------------------- Role 5 tensor file
 
-def check_tensor(c, npy, csv_path=None):
+def check_tensor(c, npy, csv_path=None, mapping=None):
     import numpy as np
 
     npy = Path(npy)
@@ -319,6 +319,9 @@ def check_tensor(c, npy, csv_path=None):
     c.check("columns are the 11 feature columns", info["columns"] == FEATURE_HEADER[2:])
     c.check("dtype", str(x.dtype) == info["dtype"], str(x.dtype))
     c.check("all values finite", bool(np.isfinite(x).all()))
+    if mapping:
+        c.check("mapping sha256 matches the one the tensor was built from",
+                sha256(mapping) == info["mapping_sha256"], sha256(mapping)[:16] + "...")
     if csv_path:
         c.check("source CSV sha256 matches sidecar", sha256(csv_path) == info["source_csv_sha256"])
         header, rows = read_rows(csv_path)
@@ -349,6 +352,7 @@ def main():
     t = sub.add_parser("tensor")
     t.add_argument("npy")
     t.add_argument("--csv", help="feature CSV the tensor was made from")
+    t.add_argument("--mapping", help="Role 1 mapping the model uses; must match the tensor's recorded sha256")
 
     for p in (d, f, t):
         p.add_argument("--json", help="also write the results here")
@@ -362,7 +366,7 @@ def main():
         check_features(c, a.csv, a.mapping, a.meta, a.sha256, a.elliptic)
     else:
         c = Checks(f"model tensor: {a.npy}")
-        check_tensor(c, a.npy, a.csv)
+        check_tensor(c, a.npy, a.csv, a.mapping)
 
     passed = len(c.results) - c.failed
     print(f"passed: {passed}  failed: {c.failed}")

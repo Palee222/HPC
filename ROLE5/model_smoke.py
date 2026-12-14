@@ -57,15 +57,13 @@ def main():
     a = ap.parse_args()
 
     x, labels, steps, split, seeds, neighbors, mu, sd = train.read_data(a.root, "role1")
-    g = load_graph_features(a.features, n_nodes=len(x))
+    g = load_graph_features(a.features, n_nodes=len(x),
+                            mapping=Path(a.root) / "data/transaction_mapping.csv")
     print(f"Role 4 loader: x {x.shape}, labeled train/val/test {[len(s) for s in seeds]}")
     print(f"graph features: {g.shape}, row i = node_id i")
 
-    train_rows = split == 0
-    g_mean = g[train_rows].mean(axis=0)
-    g_std = g[train_rows].std(axis=0)
-    g_std[g_std == 0] = 1
-    x_aug = np.hstack([x, np.clip((g - g_mean) / g_std, -10, 10)]).astype(np.float32)
+    # Exercise the same loading and normalization path used in training.
+    x_aug, *_ = train.read_data(a.root, "role1", structural_tensor=a.features)
 
     fanouts = [10, 5, 5, 5]
     ok = True

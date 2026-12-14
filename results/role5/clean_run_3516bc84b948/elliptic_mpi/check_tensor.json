@@ -1,0 +1,57 @@
+{
+  "check": "model tensor: results/role5/elliptic_mpi/graph_features.npy",
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "check": "tensor file exists",
+      "ok": true,
+      "detail": "results/role5/elliptic_mpi/graph_features.npy"
+    },
+    {
+      "check": "sidecar exists",
+      "ok": true,
+      "detail": "results/role5/elliptic_mpi/graph_features.json"
+    },
+    {
+      "check": "tensor sha256 matches sidecar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "shape matches sidecar",
+      "ok": true,
+      "detail": "(203769, 11)"
+    },
+    {
+      "check": "columns are the 11 feature columns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "dtype",
+      "ok": true,
+      "detail": "float64"
+    },
+    {
+      "check": "all values finite",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mapping sha256 matches the one the tensor was built from",
+      "ok": true,
+      "detail": "3096dbbce857ef37..."
+    },
+    {
+      "check": "source CSV sha256 matches sidecar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tensor equals CSV values exactly, same row order",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

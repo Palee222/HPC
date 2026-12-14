@@ -226,3 +226,45 @@ def test_sidecar_records_hashes(smoke, tmp_path):
     assert info["source_csv_sha256"] == validate.sha256(smoke / "features.csv")
     assert info["mapping_sha256"] == validate.sha256(smoke / "data/transaction_mapping.csv")
     assert info["normalized"] is False
+
+
+# ------------------------------------------------- mapping checksum (Role 4)
+
+def make_tensor(smoke, tmp_path):
+    npy = tmp_path / "g.npy"
+    adapter.convert(smoke / "features.csv", smoke / "data/transaction_mapping.csv", npy)
+    return npy
+
+
+def test_loader_accepts_matching_mapping(smoke, tmp_path):
+    npy = make_tensor(smoke, tmp_path)
+    x = adapter.load_graph_features(npy, n_nodes=600, mapping=smoke / "data/transaction_mapping.csv")
+    assert x.shape == (600, 11)
+
+
+def test_loader_rejects_reordered_mapping(smoke, tmp_path):
+    npy = make_tensor(smoke, tmp_path)
+
+    def swap(rows):
+        rows[1], rows[2] = rows[2], rows[1]
+    other = edit_csv(smoke / "data/transaction_mapping.csv", tmp_path / "mapping.csv", swap)
+    with pytest.raises(ValueError, match="rows may not line up"):
+        adapter.load_graph_features(npy, mapping=other)
+
+
+def test_loader_rejects_mapping_from_other_dataset(smoke, tmp_path):
+    npy = make_tensor(smoke, tmp_path)
+    other = tmp_path / "other"
+    subprocess.run([sys.executable, str(ROOT / "ROLE5/smoke_data.py"), str(other),
+                    "--nodes", "650", "--edges", "900", "--seed", "3"], check=True, capture_output=True)
+    with pytest.raises(ValueError, match="rows may not line up"):
+        adapter.load_graph_features(npy, mapping=other / "data/transaction_mapping.csv")
+
+
+def test_tensor_check_mapping(smoke, tmp_path):
+    npy = make_tensor(smoke, tmp_path)
+    c = run_check(validate.check_tensor, npy, None, smoke / "data/transaction_mapping.csv")
+    assert c.failed == 0, failed_names(c)
+    other = edit_csv(smoke / "data/transaction_mapping.csv", tmp_path / "m.csv", lambda rows: rows.pop())
+    c = run_check(validate.check_tensor, npy, None, other)
+    assert "mapping sha256 matches the one the tensor was built from" in failed_names(c)

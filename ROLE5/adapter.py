@@ -23,7 +23,8 @@ the 165 original features).
 From Python (Role 4):
 
     from adapter import load_graph_features
-    g = load_graph_features("results/role5/graph_features.npy", n_nodes=len(x))
+    g = load_graph_features("results/role5/graph_features.npy", n_nodes=len(x),
+                            mapping="data/transaction_mapping.csv")
 """
 import argparse
 import json
@@ -79,12 +80,20 @@ def convert(features, mapping, out, meta=None):
     return info
 
 
-def load_graph_features(path, n_nodes=None):
-    """Load the adapter output and refuse it if it is not what the sidecar says."""
+def load_graph_features(path, n_nodes=None, mapping=None):
+    """Load the adapter output and refuse it if it is not what the sidecar says.
+
+    mapping: Role 1's transaction_mapping.csv that the model uses. Its sha256
+    must equal the one recorded when the tensor was made, otherwise row i of
+    the tensor may not be node_id i of the model's data, and loading stops.
+    """
     path = Path(path)
     info = json.loads(path.with_suffix(".json").read_text())
     if sha256(path) != info["npy_sha256"]:
         raise ValueError(f"{path}: sha256 does not match {path.with_suffix('.json').name}")
+    if mapping is not None and sha256(mapping) != info["mapping_sha256"]:
+        raise ValueError(f"{mapping}: sha256 differs from the mapping {path.name} was built from "
+                         f"({info['mapping_sha256'][:16]}...), rows may not line up")
     x = np.load(path, allow_pickle=False)
     if list(x.shape) != info["shape"] or info["columns"] != COLUMNS:
         raise ValueError(f"{path}: shape or columns differ from the sidecar")
