@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,graphicx,float,amsmath,pgfplots,hyperref,fancyhdr}
+\pgfplotsset{compat=1.18}
+\hypersetup{draft,pdftitle={Parallel financial fraud detection},pdfauthor={IE University HPC Group 7}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small IE University / HPC Group 7}\fancyhead[R]{\small Technical report}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\title{\textbf{Parallel financial fraud detection}}
+\author{Nikoloz Chachia, Sergio D\'iez, Owen Hamdan\\Zaid Jumean, Hari Mallela, Laura Somogyi\\[0.6em]\small IE University --- High Performance Computing\\\small Cohort A --- Group 7}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small Source revision \texttt{d6d82ec2773ebf5741f0b48b9c2e81e569872cf1}~[1]\end{center}
+
+\section{Problem and application}
+Financial fraud detection is a graph-learning problem: transactions are vertices and observed transfers connect them. The application classifies labeled transactions as illicit or licit while preserving chronological evaluation. Structural properties can describe transaction context beyond the original feature vectors. Our goal is to accelerate feature extraction without changing the feature contract, then assess whether the added features improve classification.
+\subsection{Objectives}
+1. How much does parallel execution reduce graph feature computation time while preserving the sequential feature contract?
+
+2. How do engineered graph features change illicit transaction detection in the recorded paired GNN experiment?
+\subsection{Architecture and computational approach}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},box/.style={draw=blue!45!black,rounded corners,fill=blue!4,align=center,minimum height=9mm,text width=3.1cm},>=stealth]
+\node[box] (a) at (0,0) {Elliptic CSVs\\validation and mapping};
+\node[box] (b) at (4.1,0) {C graph analytics\\reference / parallel};
+\node[box] (c) at (8.2,0) {11 structural features\\validated tensor};
+\node[box] (d) at (8.2,-1.7) {GNN classifier\\165 or 176 inputs};
+\node[box] (e) at (4.1,-1.7) {Chronological scoring\\precision, recall, F1};
+\node[box] (f) at (0,-1.7) {Evidence audit\\parity, logs, figures};
+\draw[->,thick] (a)--(b);\draw[->,thick] (b)--(c);\draw[->,thick] (c)--(d);\draw[->,thick] (d)--(e);\draw[->,thick] (e)--(f);\draw[->,dashed] (b)--(f);
+\end{tikzpicture}
+\end{center}
+The original features enter the classifier alongside the optional structural tensor. The feature extractor is independent of labels; the classifier uses labeled examples for supervision. Role 5 integrates the interfaces, while Role 6 verifies the recorded evidence and independently reruns selected computations.
+\section{HPC implementation}
+\subsection{Technologies and parallelization}
+The sequential C implementation defines the reference for 11 structural features, including degree statistics, two-hop reach, triangles, components, and PageRank. The comparison requires exact graph IDs, integer features and the specified exact float columns, with a PageRank absolute tolerance of $10^{-9}$. OpenMP parallelizes work over nodes. MPI uses whole time steps as units of work and replicates the graph across ranks. Hybrid execution adds OpenMP threads within each MPI rank. [2] [3] [4]
+
+The C11 implementation stores adjacency in compressed sparse row (CSR) arrays. OpenMP exploits independent node computations; dynamic scheduling addresses uneven two-hop and triangle workloads, and per-thread scratch arrays avoid concurrent writes. MPI distributes entire time steps using a greedy estimated-work policy. Rank zero loads and broadcasts the graph; ranks compute assigned steps and reduce result arrays at rank zero. Replicated adjacency simplifies implementation but increases aggregate memory. Hybrid execution combines these two forms of concurrency. PageRank is computed within a time step, avoiding cross-rank communication inside its iteration loop.
+
+The GNN uses Python, PyTorch, CUDA and mpi4py, packaged with Apptainer for cluster execution. The recorded model uses four graph-convolution layers and samples neighborhoods. Distributed GPU training shards seed nodes and replicates the graph, with MPI gradient averaging through CPU buffers. The four-layer model differs from the original two-layer specification; the latter is not a completed control experiment.
+\subsection{Slurm execution}
+At the pinned revision, the cluster scripts request resources and capture environment information. CPU scaling uses \texttt{ROLE3/role3\_bench.sbatch}; Role 5 supplies one- and two-node pipeline scripts in \texttt{slurm/}; Role 4 submits GPU jobs through \texttt{role4\_GNN\_Training/slurm/}. The recorded CPU job is 45267, integration jobs are 45233 and 45234, and the paired GPU experiment is 45170. Heavy runs use allocated compute nodes, not login nodes. Exact launch commands appear in Section~7.
+\section{Experimental methodology}
+\subsection{Dataset and evaluation protocol}
+The original Elliptic graph contains 203,769 transactions and 234,355 edges across 49 time steps. The practitioners downloaded the three raw CSVs from the public mirror and verified them against Role 1's SHA-256 declarations. The independent pipeline regenerated the canonical IDs, within-step edges, supervised masks, and chronological splits. It validated 4,545 illicit, 42,019 licit, and 157,205 unknown labels. Unknown labels are excluded from supervised scoring. Illicit is the positive class. [5] [6] [7]
+
+
+\begin{table}[H]\centering\caption{Chronological data partition.}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}\toprule
+Split & Time steps & Transactions & Labeled \\
+\midrule
+Train & 1--34 & 136,265 & 29,894 \\
+Validation & 35--41 & 30,680 & 7,829 \\
+Test & 42--49 & 36,824 & 8,841 \\
+\bottomrule\end{tabular}
+\end{table}
+
+
+
+\subsection{CPU hardware, configurations and measurement}
+The practitioners collected the historical results in Slurm job 45267 on fortran, an x86-64 AMD EPYC 9755 host. The recorded toolchain is GCC 12.3.0 and OpenRTE 4.1.5. The build transcript records -O2 -std=c11 -Wall -Wextra -Wpedantic and -fopenmp for parallel targets. The environment records core placement, close binding and oversubscription disabled. The checked-in job template requests one node and 16 CPU tasks. The handoff has no scheduler accounting or allocation dump to independently confirm the reservation, and it records neither the submission-time Git commit nor binary hashes. [8] [9] [10]
+
+The bundle contains 15 configurations with three repetitions each, for 45 accepted runs. Its mapping and edge hashes match the independently regenerated Elliptic inputs. Every raw run log records parity across 203,769 rows with zero PageRank difference, and the Slurm transcript contains all 45 completion markers. The practitioners reconciled the raw metadata with every total and stage timing in the measurement table, then recalculated the medians, speedups and efficiencies. All 15 rows match the archived scaling CSV to its nine-decimal precision. The benchmark feature CSVs, binaries and reference CSV were absent from the handoff, so historical parity was verified from the logs. [11] [12] [13] [14]
+
+Runtime is the median of the three end-to-end feature program totals, including graph setup and CSV output. Speedup is the same mode's one-CPU median divided by the target median. Efficiency is speedup divided by CPU count, where CPU count is ranks times threads. MPI uses one thread per rank. Hybrid uses two per rank beyond its one-CPU baseline. Compare absolute times across modes because each speedup has its own baseline.
+\[
+ S_p=\frac{\operatorname{median}(T_1)}{\operatorname{median}(T_p)},\qquad E_p=\frac{S_p}{p}.
+\]
+\subsection{GPU methodology and independent validation}
+The paired GNN test uses one RTX PRO 6000 Blackwell GPU on \texttt{fortran}, seed 42, identical recorded data split, batch size 384, and independently selected validation checkpoints. The separate GPU-layout runs used Ada and, in the mixed-node case, Blackwell hardware. Their differing workloads and epoch counts prevent a controlled speedup comparison. The independent Role 6 correctness run uses Ubuntu 24.04 under WSL2, GCC 13.3.0 and eight OpenMP threads. It is not part of the SciTech timing series.
+\section{Performance results}
+\subsection{CPU execution time, speedup and efficiency}
+\begin{table}[H]\centering\caption{CPU scaling:medians, mode-specific speedups and efficiencies.}\small\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrrrrr}\toprule
+\multicolumn{1}{c}{} & \multicolumn{3}{c}{OpenMP} & \multicolumn{3}{c}{MPI} & \multicolumn{3}{c}{Hybrid} \\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+CPUs & Time (s) & Speedup & Eff. & Time (s) & Speedup & Eff. & Time (s) & Speedup & Eff. \\
+\midrule
+1 & 0.586745 & 1.000\ensuremath{\times} & 100.00\% & 0.412499 & 1.000\ensuremath{\times} & 100.00\% & 0.431580 & 1.000\ensuremath{\times} & 100.00\% \\
+2 & 0.497435 & 1.180\ensuremath{\times} & 58.98\% & 0.407566 & 1.012\ensuremath{\times} & 50.61\% & 0.425416 & 1.014\ensuremath{\times} & 50.72\% \\
+4 & 0.399947 & 1.467\ensuremath{\times} & 36.68\% & 0.387766 & 1.064\ensuremath{\times} & 26.59\% & 0.351473 & 1.228\ensuremath{\times} & 30.70\% \\
+8 & 0.367722 & 1.596\ensuremath{\times} & 19.95\% & 0.348976 & 1.182\ensuremath{\times} & 14.78\% & 0.331407 & 1.302\ensuremath{\times} & 16.28\% \\
+16 & 0.369956 & 1.586\ensuremath{\times} & 9.91\% & 0.330928 & 1.246\ensuremath{\times} & 7.79\% & 0.279883 & 1.542\ensuremath{\times} & 9.64\% \\
+\bottomrule\end{tabular}}
+\end{table}
+
+
+[15] [16] [17]
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.80\linewidth,height=5.5cm,xlabel={CPU count},ylabel={Median runtime (s)},xtick={1,2,4,8,16},xmode=log,log basis x=2,xticklabels={1,2,4,8,16},grid=major,legend style={at={(1.03,0.5)},anchor=west,font=\scriptsize},ymin=.25,ymax=.64]
+\addplot+[thick,mark=*] coordinates {(1,.586745)(2,.497435)(4,.399947)(8,.367722)(16,.369956)};\addlegendentry{OpenMP}
+\addplot+[thick,mark=square*] coordinates {(1,.412499)(2,.407566)(4,.387766)(8,.348976)(16,.330928)};\addlegendentry{MPI}
+\addplot+[thick,mark=triangle*] coordinates {(1,.431580)(2,.425416)(4,.351473)(8,.331407)(16,.279883)};\addlegendentry{Hybrid}
+\end{axis}\end{tikzpicture}
+\caption{Median runtime by CPU count, redrawn from the scaling table. The original repetition-range plot is linked above.}\end{figure}\begin{figure}[H]\centering\begin{tikzpicture}\begin{axis}[width=.80\linewidth,height=5.1cm,xlabel={CPU count},ylabel={Mode-specific speedup},xtick={1,2,4,8,16},xmode=log,log basis x=2,xticklabels={1,2,4,8,16},grid=major,legend style={at={(1.03,0.5)},anchor=west,font=\scriptsize},ymin=0,ymax=1.8]
+\addplot+[thick,mark=*] coordinates {(1,1)(2,1.18)(4,1.467)(8,1.596)(16,1.586)};\addlegendentry{OpenMP}
+\addplot+[thick,mark=square*] coordinates {(1,1)(2,1.012)(4,1.064)(8,1.182)(16,1.246)};\addlegendentry{MPI}
+\addplot+[thick,mark=triangle*] coordinates {(1,1)(2,1.014)(4,1.228)(8,1.302)(16,1.542)};\addlegendentry{Hybrid}
+\end{axis}\end{tikzpicture}\caption{Speedup calculated from the audited three-repeat medians.}\end{figure}
+\begin{figure}[H]\centering\begin{tikzpicture}\begin{axis}[width=.80\linewidth,height=5.1cm,xlabel={CPU count},ylabel={Parallel efficiency (\%)},xtick={1,2,4,8,16},xmode=log,log basis x=2,xticklabels={1,2,4,8,16},grid=major,legend style={at={(1.03,0.5)},anchor=west,font=\scriptsize},ymin=0,ymax=105]
+\addplot+[thick,mark=*] coordinates {(1,100)(2,58.98)(4,36.68)(8,19.95)(16,9.91)};\addlegendentry{OpenMP}
+\addplot+[thick,mark=square*] coordinates {(1,100)(2,50.61)(4,26.59)(8,14.78)(16,7.79)};\addlegendentry{MPI}
+\addplot+[thick,mark=triangle*] coordinates {(1,100)(2,50.72)(4,30.7)(8,16.28)(16,9.64)};\addlegendentry{Hybrid}
+\end{axis}\end{tikzpicture}\caption{Efficiency calculated from the audited three-repeat medians.}\end{figure}
+
+\subsection{Paired original and augmented results}
+
+The practitioners ran both arms of job 45170 on one NVIDIA RTX PRO 6000 Blackwell GPU on fortran. Both used seed 42, the same recorded trainer and input hashes, the same split and batch size of 384, and the same GPU placement. The original model had 165 inputs and 19,074 parameters. The augmented model added 11 structural features, giving 176 inputs and 19,778 parameters. Checkpoints and thresholds were selected from validation separately for each arm. The two test confusion matrices each cover 408 illicit and 8,433 licit transactions. [18] [19] [20]
+
+
+\begin{table}[H]\centering\caption{Paired GNN test results (seed 42).}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}\toprule
+Metric & Original & Augmented & Change \\
+\midrule
+Illicit precision & 65.94\% & 73.14\% & +7.20 pp \\
+Illicit recall & 37.01\% & 31.37\% & \ensuremath{-}5.64 pp \\
+Illicit F1 & 47.41\% & 43.91\% & \ensuremath{-}3.50 pp \\
+True positives & 151 & 128 & \ensuremath{-}23 \\
+False positives & 78 & 47 & \ensuremath{-}31 \\
+False negatives & 257 & 280 & +23 \\
+True negatives & 8,355 & 8,386 & +31 \\
+Selected epoch & 12 of 27 & 45 of 60 &  \\
+Selected threshold & 0.70 & 0.70 &  \\
+\bottomrule\end{tabular}
+\end{table}
+
+
+The practitioners recalculated precision as $TP/(TP+FP)$, recall as $TP/(TP+FN)$, and F1 as $2TP/(2TP+FP+FN)$. All values match both raw metrics files and the reported CSV. The epoch histories match the training logs, including checkpoint selection from validation F1. The audit verified all 31 checksum entries, checked the original archive's supplied digest, matched 27 archived members to the tracked files, and corroborated job and step completion, image, placement, and source hashes. Both training logs contain a PMIx component warning. The epoch histories and successful Slurm step records show each arm completed. [21] [22] [23]
+
+Augmentation improved precision while reducing recall and F1 in this paired run. It yielded 31 fewer false alarms and detected 23 fewer illicit transactions. One seed cannot establish how stable the effect is, and the wider input changed parameter count. The practitioners inspected checksums and records, with GPU training and prediction regeneration outside this audit. The original .npz structural tensor and container image are external to Git. Their recorded hashes reconcile, and the structural source CSV hash matches the independent full-dataset CSV. Submission-time Git revision was unavailable. [24] [25] [26] [27]
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.80\linewidth,height=5.5cm,ybar,bar width=25pt,ymin=0,ymax=90,ylabel={Score (\%)},symbolic x coords={Precision,Recall,F1},xtick=data,enlarge x limits=.25,legend style={at={(.5,1.03)},anchor=south,legend columns=2,font=\small},nodes near coords,nodes near coords style={font=\scriptsize},grid=major]
+\addplot coordinates {(Precision,65.94)(Recall,37.01)(F1,47.41)};\addlegendentry{Original}
+\addplot coordinates {(Precision,73.14)(Recall,31.37)(F1,43.91)};\addlegendentry{Augmented}
+\end{axis}\end{tikzpicture}
+\caption{Original versus augmented illicit-class test scores, redrawn from the reported metrics.}\end{figure}
+
+\subsection{Original-feature GPU layouts}
+
+The separate historical GPU-layout jobs recorded illicit F1 of 48.68\%, 47.90\%, and 49.19\% on the 1, 1+1, and 2 GPU layouts. Their raw confusion counts and epochs reconcile with the summary. Hardware, sampling by world size, weighted-loss aggregation and epoch counts differ. These original-feature metrics describe model quality for the recorded jobs. Controlled workloads and repeated seeds are needed to compare GPU scaling or estimate uncertainty. [28] [29] [30]
+
+\section{Profiling and optimization}
+The instrumentation records per-stage wall-clock timings, rather than hardware-counter or sampling-profiler measurements. These stage medians permit a before/after comparison of the one-CPU and best measured parallel configurations. They do not isolate the effect of individual code changes.
+\begin{table}[H]\centering\small\caption{Measured before/after comparisons (seconds).}\begin{tabular}{llrr}\toprule
+Mode & Stage & Before (1 CPU) & After (best setting)\\\midrule
+OpenMP & Total & 0.586745 & 0.367722\\
+OpenMP & PageRank & 0.387866 & 0.156906\\
+MPI & Total & 0.412499 & 0.330928\\
+MPI & PageRank & 0.139847 & 0.014647\\
+MPI & Load and broadcast & 0.108667 & 0.147626\\
+MPI & Result reduction & 0.000122 & 0.021142\\
+Hybrid & Total & 0.431580 & 0.279883\\\bottomrule\end{tabular}\end{table}
+\noindent\textbullet\quad OpenMP reached its best measured median at eight threads, 0.367722 s and 1.596\ensuremath{\times}. At 16 threads the median was 0.369956 s. The repetition ranges overlap, so the data show a plateau at these settings. Median PageRank time fell from 0.387866 s at one thread to 0.156906 s at eight. At eight threads CSV writing still took 0.150565 s, nearly as long as PageRank. [31] [32] [33]
+
+\noindent\textbullet\quad MPI improved from 0.412499 s to 0.330928 s at 16 ranks, or 1.246\ensuremath{\times}. Median PageRank time fell from 0.139847 s to 0.014647 s. Combined graph loading and broadcast rose from 0.108667 s to 0.147626 s, and result reduction rose from 0.000122 s to 0.021142 s. CSV output still took 0.140392 s at 16 ranks. These measured stages explain why the end-to-end gain is smaller than the PageRank reduction. The setup timer combines file loading and broadcast, so the data cannot isolate broadcast time. [34] [35]
+
+\noindent\textbullet\quad Hybrid had the lowest median at the tested 4-, 8- and 16-CPU configurations. Its fastest case, eight ranks with two threads each, reached 0.279883 s, 1.542\ensuremath{\times} its baseline, and 9.64\% efficiency. At 16 CPUs combined graph setup and CSV writing remained 0.117882 s and 0.121685 s, respectively, compared with 0.017644 s for PageRank and 0.014529 s for reduction. The stage medians summarize three samples independently and need not sum to the median total. [36]
+
+These measurements cover one graph on one host. Three repetitions describe observed runtime variation, and the study has no cross-node scaling series, rank imbalance trace, cache or bandwidth counters. The low efficiencies at 16 CPUs support diminishing returns for all three tested modes.
+\newpage
+\subsection{Measured optimizations and remaining bottlenecks}
+
+\textbf{Parallelizing feature extraction.}
+In Slurm job 45233 on \texttt{fortran}, the sequential C reference and the hybrid extractor processed the same graph with 200 PageRank iterations. Four MPI ranks each used four OpenMP threads. The parallel implementation assigned complete time steps to ranks and shared node computations among the threads of each rank. All 203,769 rows passed the comparator, with zero observed PageRank difference.
+
+The hybrid implementation reduced total time from 478.546 to 319.846~ms, a saving of 158.700~ms (33.16\%, or $1.496\times$ speedup). PageRank fell from 274.040 to 46.711~ms. Part of that gain went toward graph setup, which rose from 37.783 to 112.095~ms with broadcast, and a 31.681~ms result reduction. This comparison covers one run per implementation at different CPU counts. The repeated experiment below tests a change in work distribution at a fixed CPU count. [37] [38] [39]
+
+\textbf{Changing the rank and thread mix at 16 CPUs.}
+In job 45267, we compared two configurations of the same MPI executable. Replacing 16 single-threaded ranks with eight ranks of two threads halved the number of graph replicas and MPI participants. The median wall time fell by \textbf{51.045~ms (15.42\%)}. This $1.182\times$ speedup uses the 16-rank configuration as its baseline. Section~4 uses each mode's one-CPU baseline.
+
+\begin{table}[H]
+\centering\small
+\caption{Job 45267 on \texttt{fortran}. Each entry is the median of three runs in milliseconds. Change is hybrid time minus MPI time.}
+\begin{tabular}{lrrr}
+\toprule
+Phase & 16 ranks $\times$ 1 thread & 8 ranks $\times$ 2 threads & Change (ms) \\
+\midrule
+Graph load and broadcast & 147.626 & 117.882 & $-29.744$ \\
+Result reduction & 21.142 & 14.529 & $-6.613$ \\
+PageRank & 14.647 & 17.644 & $+2.997$ \\
+CSV output & 140.392 & 121.685 & $-18.707$ \\
+\midrule
+\textbf{Whole program} & \textbf{330.928} & \textbf{279.883} & $\mathbf{-51.045}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid layout reduced setup and reduction times even though PageRank took longer. All three hybrid runs (277.084--312.543~ms) finished faster than the three MPI runs (328.133--413.756~ms). CSV output alone varied from 139.608 to 225.365~ms for MPI. That variability and the combined load and broadcast timer prevent us from assigning the entire gain to communication. The table shows selected phases, and their independently calculated medians need not sum to the total. [12]
+
+\textbf{Next optimization.}
+At the fastest setting, writing the CSV took nearly seven times as long as PageRank. We would first compare the current rank-zero writer with partition-local output, timing any merge needed to recover canonical row order and checking parity on the reconstructed output. The current runs do not isolate the benefits of dynamic scheduling, per-thread scratch space or weighted time-step assignment. Those changes would require separate controlled comparisons.
+\section{Technology comparison}
+\begin{table}[H]\centering\small\caption{Measured CPU approaches and additional accelerator technology.}\begin{tabular}{p{2.1cm}p{5.3cm}p{6.5cm}}\toprule
+Approach & Advantages & Observed trade-offs\\\midrule
+OpenMP & Shared memory; low integration overhead & Best relative speedup 1.596; plateau after eight threads.\\
+MPI & Multi-node execution; independent time-step work & Best 1.246 speedup; replicated graph and reduction costs.\\
+Hybrid & Combines rank and thread parallelism & Fastest observed median 0.279883 s; 9.64\% efficiency at 16 CPUs.\\
+CUDA / GPU & Accelerates GNN tensor operations; explored distributed training with MPI & Recorded classifier results, not a controlled GPU speedup experiment. CPU-staged gradients and uneven sampled workloads limit comparison.\\\bottomrule\end{tabular}\end{table}
+CUDA-accelerated PyTorch is the additional HPC technology explored beyond the CPU approaches. It was applied to the learning stage rather than the C feature extractor, so their execution times are not directly comparable. Apptainer provided a portable environment for the GPU experiments. The 2+1 GPU layout has no completed evidence; it must not be presented as a successful or failed timed run. Both paired training logs contain a PMIx warning but completed. The augmentation experiment did not improve F1, and the 16-thread OpenMP setting did not improve the eight-thread median. These negative or inconclusive outcomes are retained, rather than selecting only favorable results.
+\section{Reproducibility}
+\small\setlength{\parskip}{3pt}\setlength{\topsep}{3pt}\renewcommand{\baselinestretch}{0.96}\selectfont
+\subsection{Repository and execution instructions}
+These commands target the archived checkout. The reorganized package uses different paths, listed in \texttt{REPRODUCE.md} and \texttt{docs/file\_map.csv}. The public repository is on GitHub [40]. The report is pinned to commit \texttt{d6d82ec2773e}. See \texttt{REPRODUCE.md}~[41] for module versions, container construction, dataset acquisition and complete job commands. Use Linux, WSL2 or the cluster environment. The raw dataset is deliberately external to Git.
+\begin{verbatim}
+git clone https://github.com/Palee222/HPC.git
+cd HPC
+git checkout d6d82ec2773ebf5741f0b48b9c2e81e569872cf1
+mkdir -p "$PWD/elliptic_bitcoin_dataset"
+cd "$PWD/elliptic_bitcoin_dataset"
+for f in features edgelist classes; do
+  base=https://data.pyg.org/datasets/elliptic
+  curl -fLO "$base/elliptic_txs_$f.csv.zip"
+  unzip -o "elliptic_txs_$f.csv.zip"
+done
+cd -
+export ELLIPTIC_DATA_DIR="$PWD/elliptic_bitcoin_dataset"
+python3 -m pip install -r env/requirements.txt
+for step in check_checksums validate_data build_mapping split_data; do
+  python3 "data/$step.py" || exit 1
+done
+make && make test
+\end{verbatim}
+Run the preceding build and checks on a workstation or allocated compute node. On SciTech, use the modules in \texttt{env/modules.sh} and \texttt{REPRODUCE.md}. Submit each job after its predecessor succeeds:
+\begin{verbatim}
+source env/modules.sh
+sbatch --wait slurm/role2_reference.sbatch
+sbatch --wait --export=ALL,DATA_DIR=data,MPI_MODULE=OpenMPI/4.1.5-GCC-12.3.0 \
+  ROLE3/role3_bench.sbatch
+sbatch --wait slurm/role5_pipeline.sbatch
+sbatch slurm/role5_pipeline_2nodes.sbatch
+\end{verbatim}
+On a workstation, reproduce OpenMP and regenerate the figures:
+\begin{verbatim}
+bash ROLE5/pipeline.sh --raw "$ELLIPTIC_DATA_DIR" \
+  --elliptic --mode openmp --threads 8
+python3 ROLE6/evidence.py --out results/role6/audit.json
+python3 ROLE6/figures.py results/role6/audit.json results/role6/figures
+bash ROLE6/smoke_test.sh
+\end{verbatim}
+GPU reproduction additionally requires the Apptainer image, compatible CUDA/MPI environment and the validated structural tensor. Follow the augmentation runbook~[42] and Role 4 Slurm scripts. The release manifest must be checked against its declared snapshot, not assumed to describe subsequent edits. For example, in a separate clean checkout of the declared Role 5 snapshot, run:
+\begin{verbatim}
+python3 ROLE5/release.py check ROLE5/release/MANIFEST.json
+\end{verbatim}
+In a fresh GPU environment, after building the image, reproduce the paired run with:
+\begin{verbatim}
+export APPTAINER_IMAGE="$PWD/role4_GNN_Training/training.sif"
+unset SMOKE STRUCTURAL_TENSOR OUTPUT
+sbatch --wait --partition=cpu role4_GNN_Training/slurm/prepare_features.sbatch
+# Continue only if preparation succeeded
+module load OpenMPI/4.1.6-GCC-13.2.0
+export SLURM_MPI_TYPE=pmix
+sbatch --partition=gpu --export=ALL,PROBE_ONLY=0 \
+  role4_GNN_Training/slurm/submit_ablation_1.sbatch
+\end{verbatim}
+\subsection{Independent reproduction and historical integration evidence}
+The practitioners independently ran the full Elliptic pipeline with eight OpenMP threads on Ubuntu 24.04 under WSL2, using GCC 13.3.0, Python 3.12.3, and NumPy 2.2.6. Source revision \texttt{26b309d2163a}~[43] integrates the Role 5 handoff at \texttt{08249f9e63d5}~[44]. OpenMP matched all 203,769 rows in the fresh sequential reference with zero PageRank difference and a byte-identical feature CSV. All 52 contract checks and 12 full local output hashes passed. The float64 tensor was (203769, 11) and matched the feature CSV in node-ID order. [45] [46] [47]
+
+The Role 5 full-dataset manifests cover a container OpenMP run at eight threads, a container MPI run at four ranks with two threads each, SciTech job 45233 on one node at four ranks with four threads each, and job 45234 on two nodes at two ranks per node with four threads each. All four historical records show exact parity and the same .npy hash that Role 6 independently reproduced. The Role 5 container log records CPU forward and backward compatibility checks at both 165 and 176 inputs. Those MPI and model checks are historical. The Role 6 full-dataset reproduction used OpenMP. [48] [49] [50] [51] [52]
+
+The Role 5 release checker verified 206 of 206 entries against role5-rc1 at its declared commit. On the newer checkout the direct checker matches 202 of 206 because four Role 4 files changed. The audit retains both results. The independent Linux reference hash also agrees with Role 5's recorded Linux GCC reference. Role 2's historical Apple Clang reference has a different hash, with Role 5 recording a maximum cross-platform PageRank difference of $6.040\times10^{-14}$, within tolerance. [53] [54]
+
+The rerun of the four-thread synthetic OpenMP smoke test matched all 2,000 rows with zero PageRank difference and byte-identical CSVs. The final validation also passed 11 reference checks, 22 Role 1 and Role 5 unit tests, 7 Role 4 tensor handoff tests, 10 Role 6 audit tests, and the missing-provenance exercise. [55] [56]
+\clearpage
+\normalsize
+\renewcommand{\baselinestretch}{1}\setlength{\parskip}{5pt}\normalsize\section{EuroHPC scale-up plan}
+\small
+\subsection{Target system and workload}
+We propose MareNostrum 5 at the Barcelona Supercomputing Center, a EuroHPC pre-exascale system with general-purpose and accelerated partitions. Its standard CPU nodes provide 112 CPU cores and 256 GB RAM; the accelerated partition has four NVIDIA H100 GPUs per node. These specifications are documented in [57] [58]. The proposal assumes an approved allocation and site-supported software modules. No EuroHPC execution has been performed.
+
+The current Elliptic graph is small enough that communication and output dominate at higher core counts. It is not appropriate to simply request hundreds of nodes for this fixed graph. Instead, first reproduce the benchmark on a single node, then use a larger authorized transaction dataset or explicitly labeled synthetic temporal graphs for scaling. Preserve the observed edge density and test both uniform and skewed degree distributions. For classification experiments, use genuine labeled data with a chronological split; synthetic graphs are suitable for performance tests but not evidence of fraud-detection quality.
+\subsection{Memory and storage estimate}
+For planning, assume a 100-fold graph of approximately 20.38 million nodes and 23.44 million edges with the same 165 original and 11 structural variables. The dense original feature matrix in float32 needs approximately $20.38\times10^6\times165\times4=13.45$ GB. The structural tensor in float64 needs 1.79 GB. For a basic CSR representation with 64-bit offsets and 32-bit indices, the directed adjacency needs about 0.257 GB; reverse and undirected copies, features, working buffers and Python objects add further cost. These are lower-bound payload estimates, not measured peak memory.
+
+A preliminary CPU budget of 64--128 GB per node allows for graph copies, temporary arrays and conversion. Actual replicated memory grows with MPI rank count, so high rank counts may exceed the budget even when one graph fits. GPU training must use partitioned or host-resident feature storage and sampled minibatches as needed; the 13.45 GB feature matrix alone does not determine activation or optimizer memory. Budget 0.5 TB of project scratch for inputs, generated tensors, checkpoints and retained experiment logs, subject to measured usage and site quotas.
+\subsection{Proposed allocation}
+\begin{table}[H]\centering\small\caption{Initial request estimate, not measured EuroHPC runtime.}\begin{tabular}{p{4.3cm}rrr}\toprule
+Phase & Nodes & Wall time per run & Node-hours\\\midrule
+CPU strong scaling, 1/2/4/8 nodes, 3 repeats & 1--8 & 1 h & 45\\
+CPU weak scaling, same node series, 3 repeats & 1--8 & 1 h & 45\\
+GPU paired runs, 5 seeds, 2 variants & 1 & 4 h & 40\\
+GPU scaling, 1/2/4 nodes, 3 repeats & 1--4 & 4 h & 84\\\bottomrule\end{tabular}\end{table}
+This totals 90 CPU node-hours and 124 accelerated node-hours, equivalent to up to 10,080 CPU core-hours and 496 allocated GPU-hours if full nodes are charged. Add approximately 25\% contingency, yielding a rounded request of 115 CPU node-hours and 155 accelerated node-hours. These are conservative scheduling envelopes to refine after pilot measurements, not predictions of application runtime.
+\clearpage
+\subsection{Scaling strategy and technical challenges}
+\textbf{CPU work distribution.} The current whole-time-step assignment offers only 49 independent units on Elliptic. More ranks cannot create useful work beyond the available steps, and large steps can dominate the makespan. For larger graphs, partition by time window and, where needed, by vertex ranges within a window. Store only local CSR data with ghost vertices for cross-partition neighbors. Replace full-array reductions with partition-local results and collective or parallel output. Validate each change against the sequential reference on manageable subgraphs. Retain the current implementation as a correctness baseline.
+
+\textbf{GPU communication.} The existing CPU-buffer MPI gradient exchange introduces host-device transfers. Explore PyTorch DistributedDataParallel with NCCL on supported NVIDIA nodes, keeping gradient reductions on the accelerator path. Use consistent global batch sizes, loss normalization, sampling policies and early-stopping criteria across configurations. This is a proposed technology extension, not a completed experiment. Measure sampling, host-to-device transfer, GPU compute and collective communication separately. Use repeated paired seeds and report uncertainty, not just the best checkpoint.
+
+\textbf{I/O and topology.} CSV writing is a substantial fraction of the existing runtime. Stage data on approved scratch, convert once to a versioned binary representation, and write partition-local results with deterministic node-ID reconstruction. Compare I/O throughput and total runtime before changing the production format. Bind ranks and threads to NUMA domains, evaluate rank placement, and use the site-approved high-speed network and MPI stack. Rebuild and hash binaries on the target architecture; verify the container compatibility and dataset checksums.
+\subsection{Execution and evaluation plan}
+The following Slurm directives illustrate a four-node hybrid pilot; adapt partition, account, modules and launcher options to the approved allocation. The distributed version is a proposed extension and the current replicated implementation should be tested at smaller scale first.
+\begin{verbatim}
+#SBATCH --nodes=4
+#SBATCH --ntasks-per-node=4
+#SBATCH --cpus-per-task=28
+#SBATCH --time=01:00:00
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export OMP_PLACES=cores
+export OMP_PROC_BIND=close
+# Load site-approved compiler/MPI modules; build and record hashes.
+# Launch the validated MPI program via the site's supported srun mode.
+\end{verbatim}
+Run strong scaling on a fixed graph and weak scaling with approximately constant vertices and edges per node. Record at least three repeats, median and range, end-to-end time, stage times, peak memory, throughput, speedup and efficiency. For multi-node runs retain scheduler accounting, rank placement, network statistics where available and output hashes. For GPU experiments report epoch time, samples per second, communication cost and test precision/recall/F1 with matched seeds. Require parity before accepting CPU timings and use the same test split for model comparisons.
+
+The pilot is successful if larger workloads fit within memory and the end-to-end scaling benefit remains useful after communication and I/O costs. If strong scaling saturates, prioritize throughput across independent jobs, datasets or seeds rather than adding ranks. Request the larger allocation only after the pilot confirms resource needs and correctness. Archive manifests, configuration, source revision, logs and figures in the same evidence structure used in this project.
+\clearpage
+\normalsize
+\section{Conclusions}
+The audited SciTech CPU benchmark shows that parallel execution reduced end-to-end graph feature time while preserving recorded parity. Hybrid at 16 CPUs produced the lowest median, and OpenMP at eight threads produced the largest speedup relative to its own baseline. The MPI timings and OpenMP plateau show the importance of graph setup, communication, and CSV output once compute time falls. The independent WSL run demonstrates full-dataset OpenMP correctness on a separate environment.
+
+Structural augmentation improved illicit precision and reduced recall and F1 in the recorded single-seed pair. The experiment demonstrates a precision--recall trade-off for this setup. Repeated paired seeds, uncertainty estimates, and decision thresholds chosen for explicit false-positive and false-negative costs would be needed to assess broader detection benefits.
+
+\subsection{Lessons learned}
+Correctness checks must precede performance claims; byte-identical hashes are useful within a platform, but a justified numerical tolerance is essential across compilers. End-to-end profiling matters more than isolated kernel speedup when setup, communication and I/O dominate. Finally, a higher precision score alone does not establish a better fraud detector when recall declines. The limitations of the archived evidence, single host and single paired seed should guide the next experimental design.
+
+The reproduction guide~[59] covers the evidence checker, figures and smoke test. The claims table~[60] links headline findings to artifacts. The presentation~[61] provides the slide content and live demonstration sequence.
+\clearpage
+\section*{References}
+\small\raggedright
+\def\UrlBigBreaks{}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\begin{list}{}{\setlength{\leftmargin}{2.4em}\setlength{\labelwidth}{1.9em}\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}}
+\item[1.] \begin{samepage}\textbf{Source commit \texttt{d6d82ec2773ebf5741f0b48b9c2e81e569872cf1}}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/commit/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1}\par\end{samepage}
+\item[2.] \begin{samepage}\textbf{Feature contract}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/docs/feature_spec.md}\par\end{samepage}
+\item[3.] \begin{samepage}\textbf{Parity comparator}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/tests/compare.py}\par\end{samepage}
+\item[4.] \begin{samepage}\textbf{Parallel feature extraction guide}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE3/README.md}\par\end{samepage}
+\item[5.] \begin{samepage}\textbf{Dataset manifest}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/data/manifest.json}\par\end{samepage}
+\item[6.] \begin{samepage}\textbf{Raw input checksums}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/evidence/elliptic_openmp_20261213/input-sha256.txt}\par\end{samepage}
+\item[7.] \begin{samepage}\textbf{Independent data validation}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/evidence/elliptic_openmp_20261213/check_data.json}\par\end{samepage}
+\item[8.] \begin{samepage}\textbf{CPU benchmark environment}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/environment.txt}\par\end{samepage}
+\item[9.] \begin{samepage}\textbf{Slurm transcript}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/slurm-role3-45267.out}\par\end{samepage}
+\item[10.] \begin{samepage}\textbf{Job template}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE3/role3_bench.sbatch}\par\end{samepage}
+\item[11.] \begin{samepage}\textbf{Run plan}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/configurations.csv}\par\end{samepage}
+\item[12.] \begin{samepage}\textbf{Measurements}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/measurements.csv}\par\end{samepage}
+\item[13.] \begin{samepage}\textbf{Raw logs and metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw}\par\end{samepage}
+\item[14.] \begin{samepage}\textbf{CPU scaling table}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/scaling.csv}\par\end{samepage}
+\item[15.] \begin{samepage}\textbf{Median runtime and repetition ranges}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/cpu_bench_20261213_121657_median_seconds.png}\par\end{samepage}
+\item[16.] \begin{samepage}\textbf{Speedup}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/cpu_bench_20261213_121657_speedup.png}\par\end{samepage}
+\item[17.] \begin{samepage}\textbf{Parallel efficiency}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/cpu_bench_20261213_121657_efficiency.png}\par\end{samepage}
+\item[18.] \begin{samepage}\textbf{Paired evidence}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/README.md}\par\end{samepage}
+\item[19.] \begin{samepage}\textbf{Original raw metrics}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/runs/ablation_1_job_45170/original/metrics.json}\par\end{samepage}
+\item[20.] \begin{samepage}\textbf{Augmented raw metrics}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/runs/ablation_1_job_45170/augmented/metrics.json}\par\end{samepage}
+\item[21.] \begin{samepage}\textbf{Reported summary of paired GNN results}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/results.csv}\par\end{samepage}
+\item[22.] \begin{samepage}\textbf{Checksum manifest}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/SHA256SUMS}\par\end{samepage}
+\item[23.] \begin{samepage}\textbf{Slurm accounting}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/provenance/ablation_45170_job_status.txt}\par\end{samepage}
+\item[24.] \begin{samepage}\textbf{Structural manifest}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/evidence/ablation_45170/features/structural.manifest.json}\par\end{samepage}
+\item[25.] \begin{samepage}\textbf{Metric comparison}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/gnn_ablation_metrics.png}\par\end{samepage}
+\item[26.] \begin{samepage}\textbf{Validation F1}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/gnn_ablation_validation_f1.png}\par\end{samepage}
+\item[27.] \begin{samepage}\textbf{Confusion matrices}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/gnn_ablation_confusion.png}\par\end{samepage}
+\item[28.] \begin{samepage}\textbf{Graph ML experiment guide}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/README.md}\par\end{samepage}
+\item[29.] \begin{samepage}\textbf{Layout metrics}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/gnn_metrics.png}\par\end{samepage}
+\item[30.] \begin{samepage}\textbf{Layout validation curves}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/plots/gnn_validation_f1.png}\par\end{samepage}
+\item[31.] \begin{samepage}\textbf{One-thread raw metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/openmp_r1_t1}\par\end{samepage}
+\item[32.] \begin{samepage}\textbf{Eight-thread raw metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/openmp_r1_t8}\par\end{samepage}
+\item[33.] \begin{samepage}\textbf{16-thread raw metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/openmp_r1_t16}\par\end{samepage}
+\item[34.] \begin{samepage}\textbf{One-rank raw metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/mpi_r1_t1}\par\end{samepage}
+\item[35.] \begin{samepage}\textbf{16-rank raw metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/mpi_r16_t1}\par\end{samepage}
+\item[36.] \begin{samepage}\textbf{16-CPU hybrid metadata}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/tree/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role3/bench_20261213_121657/raw/hybrid_r8_t2}\par\end{samepage}
+\item[37.] \begin{samepage}\textbf{Reference timings}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/scitech_20261213/job_45233_mpi/reference.meta.json}\par\end{samepage}
+\item[38.] \begin{samepage}\textbf{Hybrid timings}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/scitech_20261213/job_45233_mpi/features.meta.json}\par\end{samepage}
+\item[39.] \begin{samepage}\textbf{Parity check}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/scitech_20261213/job_45233_mpi/parity.txt}\par\end{samepage}
+\item[40.] \begin{samepage}\textbf{Project repository}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC}\par\end{samepage}
+\item[41.] \begin{samepage}\textbf{REPRODUCE.md}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/REPRODUCE.md}\par\end{samepage}
+\item[42.] \begin{samepage}\textbf{augmentation runbook}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/role4_GNN_Training/docs/AUGMENTATION.md}\par\end{samepage}
+\item[43.] \begin{samepage}\textbf{Git commit \texttt{26b309d2163a}}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/commit/26b309d2163aa038147c39c34580aa2821a3afc4}\par\end{samepage}
+\item[44.] \begin{samepage}\textbf{Git commit \texttt{08249f9e63d5}}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/commit/08249f9e63d5c56c1c3881c52bc135a345fd5786}\par\end{samepage}
+\item[45.] \begin{samepage}\textbf{Independent OpenMP reproduction environment}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/evidence/elliptic_openmp_20261213/environment.txt}\par\end{samepage}
+\item[46.] \begin{samepage}\textbf{Independent parity}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/evidence/elliptic_openmp_20261213/independent-parity.txt}\par\end{samepage}
+\item[47.] \begin{samepage}\textbf{Full manifest check}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/evidence/elliptic_openmp_20261213/run-manifest-check.log}\par\end{samepage}
+\item[48.] \begin{samepage}\textbf{Container OpenMP}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/clean_run_b88a1fe1ca5c/elliptic_openmp/manifest.json}\par\end{samepage}
+\item[49.] \begin{samepage}\textbf{Container MPI}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/clean_run_b88a1fe1ca5c/elliptic_mpi/manifest.json}\par\end{samepage}
+\item[50.] \begin{samepage}\textbf{One-node MPI}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/scitech_20261213/job_45233_mpi/manifest.json}\par\end{samepage}
+\item[51.] \begin{samepage}\textbf{Two-node MPI}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/scitech_20261213/job_45234_mpi/manifest.json}\par\end{samepage}
+\item[52.] \begin{samepage}\textbf{Container test log}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/clean_run_b88a1fe1ca5c/clean_run.log}\par\end{samepage}
+\item[53.] \begin{samepage}\textbf{Pipeline release manifest}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE5/release/MANIFEST.json}\par\end{samepage}
+\item[54.] \begin{samepage}\textbf{Platform comparison}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/results/role5/elliptic_reference_platforms.txt}\par\end{samepage}
+\item[55.] \begin{samepage}\textbf{Smoke test}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/smoke_test.sh}\par\end{samepage}
+\item[56.] \begin{samepage}\textbf{Audit regression suite}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/test_evidence.py}\par\end{samepage}
+\item[57.] \begin{samepage}\textbf{Portuguese national advanced computing service}\par\nopagebreak\noindent\nolinkurl{https://rnca.fccn.pt/en/marenostrum-5/}\par\end{samepage}
+\item[58.] \begin{samepage}\textbf{European HPC Application Support Portal}\par\nopagebreak\noindent\nolinkurl{https://eurohpcsupport.eu/eurohpc-system/marenostrum-5/}\par\end{samepage}
+\item[59.] \begin{samepage}\textbf{reproduction guide}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/README.md}\par\end{samepage}
+\item[60.] \begin{samepage}\textbf{claims table}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/claims_to_evidence.csv}\par\end{samepage}
+\item[61.] \begin{samepage}\textbf{presentation}\par\nopagebreak\noindent\nolinkurl{https://github.com/Palee222/HPC/blob/d6d82ec2773ebf5741f0b48b9c2e81e569872cf1/ROLE6/presentation.md}\par\end{samepage}
+\end{list}
+\end{document}

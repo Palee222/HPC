@@ -5,7 +5,7 @@ src/reference/*.o
 tests/out/
 
 # Role 2 generated feature files (large; reproduce with graphfeat, verify with the .sha256)
-results/role2/*.csv
+results/reference/*.csv
 # Python temporary files
 __pycache__/
 *.pyc
@@ -22,12 +22,14 @@ data/validation_report.json
 # Raw dataset
 elliptic_bitcoin_dataset/
 
-# Role 5 pipeline outputs (regenerate with ROLE5/pipeline.sh; logs and manifests are kept)
-results/role5/**/*.csv
-results/role5/**/*.npy
-results/role5/run_*/
-results/role5/smoke_*/
-ROLE3/openmp_graphfeat
-ROLE3/mpi_graphfeat
-ROLE3/speedupplots
+# Role 5 pipeline outputs (regenerate with src/pipeline/pipeline.sh; logs and manifests are kept)
+results/pipeline/**/*.csv
+results/pipeline/**/*.npy
+results/pipeline/run_*/
+results/pipeline/smoke_*/
+src/parallel/openmp_graphfeat
+src/parallel/mpi_graphfeat
+src/parallel/speedupplots
 .DS_Store
+
+/env/graph_ml/*.sif

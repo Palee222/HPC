@@ -1,0 +1,16 @@
+mode,ranks,threads,total_cpus
+openmp,1,1,1
+mpi,1,1,1
+openmp,1,2,2
+mpi,2,1,2
+openmp,1,4,4
+mpi,4,1,4
+openmp,1,8,8
+mpi,8,1,8
+openmp,1,16,16
+mpi,16,1,16
+hybrid,1,1,1
+hybrid,1,2,2
+hybrid,2,2,4
+hybrid,4,2,8
+hybrid,8,2,16

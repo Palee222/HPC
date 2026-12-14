@@ -2,8 +2,8 @@
 #   source env/modules.sh
 #
 # OpenMPI/4.1.5-GCC-12.3.0 is the module in the course's Slurm example, and it
-# brings GCC 12.3.0, the compiler slurm/role2_reference.sbatch and
-# ROLE3/role3_bench.sbatch already load. So the reference, OpenMP and MPI
+# brings GCC 12.3.0, the compiler slurm/reference.sbatch and
+# slurm/benchmark.sbatch already load. So the reference, OpenMP and MPI
 # programs are all built by one compiler with one MPI. Role 4's GNN jobs keep
 # OpenMPI/4.1.6-GCC-13.2.0, which matches the Open MPI inside their container.
 # Both modules were checked on rust with `module avail` (EESSI 2023.06 stack).

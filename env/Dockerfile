@@ -4,7 +4,7 @@
 # Role 6 used for the independent runs.
 #
 #   docker build -t hpc-pipeline env
-#   docker run --rm -v "$PWD:/src:ro" hpc-pipeline bash /src/ROLE5/clean_run.sh /src
+#   docker run --rm -v "$PWD:/src:ro" hpc-pipeline bash /src/src/pipeline/clean_run.sh /src
 FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive

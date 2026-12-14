@@ -282,7 +282,7 @@ Input: the official Kaggle "Elliptic Data Set". All three file checksums match
 `data/checksums.json`, and Role 1's scripts generated the mapping and edges.
 The run was on a laptop (Apple M3, one core) with 3 repetitions. The outputs
 were byte-identical, with SHA-256 `464557e0…0aed`. The full value is in
-`results/role2/elliptic_graph_features.sha256`.
+`results/reference/elliptic_graph_features.sha256`.
 
 | | Value |
 |---|---|
@@ -305,7 +305,7 @@ work, as Amdahl's law predicts. The larger synthetic graphs in 7.1 are the
 better test for scaling the hub-heavy kernels.
 
 These are laptop numbers. The official baseline is produced on SciTech with
-`sbatch slurm/role2_reference.sbatch`.
+`sbatch slurm/reference.sbatch`.
 
 Because Elliptic is small, the time steps (up to about 8,000 nodes each) are
 independent. MPI can split by time step without any halo exchange, which is

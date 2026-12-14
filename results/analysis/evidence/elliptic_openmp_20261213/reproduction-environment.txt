@@ -1,0 +1,34 @@
+Scope: independent full Elliptic pipeline run
+Input source: PyTorch Geometric public Elliptic mirror, documented in REPRODUCE.md
+Source revision and status:
+26b309d2163aa038147c39c34580aa2821a3afc4
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.3 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+Architecture:                         x86_64
+CPU(s):                               16
+Model name:                           13th Gen Intel(R) Core(TM) i5-1340P
+Thread(s) per core:                   2
+Core(s) per socket:                   8
+Logical CPUs available to the process: 16
+Python 3.12.3
+NumPy 2.2.6
+pytest 8.3.5
+Matplotlib 3.10.8
+1c79464748c7ce46a07cdec55f7a72a3f80fb36f28962a1a2fe25d4cf9c90ad3  data/checksums.json
+3aba55f2bacc0eb509423f68c9e82543b28e39bc74a0ef786f6b20bef4ee6169  ROLE5/release/MANIFEST.json
+d33d62159e64b5e889f1a7ea880227c612775b58d409598855e0c4400fa52b3e  elliptic_txs_features.csv.zip
+4ca957f0ceffd5dd164e255c7d5ad9ee69a6fa64ae1dd94d6f113e5ebf3b07ba  elliptic_txs_classes.csv.zip
+a2f9f6b67a39da2d8cf87fe77b9db89571ba6d880e5dd5b5991dc45c80fa34ec  elliptic_txs_edgelist.csv.zip
+OpenMP diagnostics: OMP_DISPLAY_ENV=VERBOSE OMP_DISPLAY_AFFINITY=TRUE OMP_THREAD_LIMIT=8

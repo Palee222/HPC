@@ -32,15 +32,15 @@ src/reference/graphfeat \
 ```
 
 Expected for the real dataset: 203,769 rows plus a header, 0 edges dropped,
-and a SHA-256 equal to `results/role2/elliptic_graph_features.sha256`. The run
+and a SHA-256 equal to `results/reference/elliptic_graph_features.sha256`. The run
 takes under a second, but the official baseline still goes through Slurm on
 the cluster:
 
 ```bash
-sbatch slurm/role2_reference.sbatch     # 1 core, 3 repetitions, records environment
+sbatch slurm/reference.sbatch     # 1 core, 3 repetitions, records environment
 ```
 
-The job writes its logs and `environment.txt` to `results/role2/job_<id>/`.
+The job writes its logs and `environment.txt` to `results/reference/job_<id>/`.
 It also tells you whether the cluster output matches the recorded checksum.
 
 Options: `--pr-iters K` (default 200) and `--damping A` (default 0.85).

@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parallel financial fraud detection</title><style>
+*{box-sizing:border-box}body{margin:0;color:#102e46;font-family:Arial,sans-serif}
+article{min-height:100vh;padding:6vh 8vw;display:flex;flex-direction:column;justify-content:center}
+article[hidden]{display:none}header{font-weight:bold;letter-spacing:.08em;color:#006c66;font-size:1.35vw}
+h1{font-size:3.5vw;margin:3vh 0}p{font-size:min(2vw,4vh);line-height:1.32;margin:1.25vh 0}
+a{color:#006c66}img{display:block;max-height:58vh;max-width:100%;margin:auto}
+details{margin-top:3vh;font-size:1.2vw;line-height:1.5}summary{cursor:pointer;color:#006c66}
+nav{position:fixed;bottom:2vh;right:4vw}button{background:#102e46;color:white;border:0;padding:10px 18px;font:inherit;cursor:pointer}
+@page{size:landscape;margin:0}@media print{article,article[hidden]{display:flex;break-inside:avoid;break-after:page;height:98vh;min-height:0}details,nav{display:none}}
+</style>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>1. Research questions and evaluation</h1>
+<p>Can graph feature extraction run faster with parallel execution and preserve the sequential output?</p>
+<p>How does adding structural features change illicit transaction detection?</p>
+<p>Elliptic graph with 203,769 transactions, 234,355 edges and 49 time steps. Train 1–34, validate 35–41, test 42–49.</p>
+<details><summary>Speaker notes</summary>The test set contains 8,841 labeled transactions, including 408 illicit positives. Unknown labels are excluded from supervised scoring. The feature extractor produces 11 structural variables. The evidence includes teammate experiments and an independent Role 6 OpenMP reproduction. <a href="analysis/../../results/analysis/evidence/elliptic_openmp_20261213/check_data.json">Data validation</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>2. Pipeline correctness from data to tensor</h1>
+<p>Sequential reference and feature contract</p>
+<p>OpenMP node parallelism, MPI time-step assignment, and hybrid execution</p>
+<p>Independent eight-thread Elliptic run with exact parity across 203,769 rows</p>
+<p>52 contract checks and a 203769 × 11 float64 tensor</p>
+<details><summary>Speaker notes</summary>Reference and OpenMP outputs had identical hashes on WSL. Role 5&#x27;s prior container and two-node MPI runs reported exact parity and the same tensor hash. Identify those as historical Role 5 evidence. <a href="analysis/../../results/analysis/evidence/elliptic_openmp_20261213">Independent record</a> · <a href="analysis/../../results/pipeline/scitech_20261213/job_45234_mpi/manifest.json">Role 5 two-node job</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>3. CPU scaling on SciTech</h1>
+<p><img alt="CPU median runtime with repetition ranges" src="analysis/../../results/figures/cpu_bench_20261213_121657_median_seconds.png"></p>
+<details><summary>Speaker notes</summary>Laura ran 15 configurations with three repetitions each on fortran. All 45 parity logs passed, and the recalculated summaries agree with the reported CSV. The minimum median was 0.279883 s for eight MPI ranks with two threads each. At eight threads OpenMP took 0.367722 s and reached 1.596× its baseline. <a href="analysis/../../results/parallel/bench_20261213_121657/scaling.csv">Scaling table</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>4. Diminishing returns and measured costs</h1>
+<p><a href="analysis/../../results/figures/cpu_bench_20261213_121657_speedup.png">Speedup by CPU count</a></p>
+<p><a href="analysis/../../results/figures/cpu_bench_20261213_121657_efficiency.png">Parallel efficiency by CPU count</a></p>
+<p>OpenMP plateaued between 8 and 16 threads.</p>
+<p>At 16 MPI ranks, setup and CSV output took about 0.148 s and 0.140 s, while PageRank took about 0.015 s.</p>
+<details><summary>Speaker notes</summary>Mode-specific one-CPU baselines make relative speedup and absolute runtime answer different questions. MPI graph setup includes file loading and broadcast, and the separate reduction timer rose to about 0.021 s. Use the stage timers to explain the remaining runtime. The experiment covers one host and three repetitions at each configuration. <a href="analysis/../../results/parallel/bench_20261213_121657/raw/mpi_r16_t1">MPI metadata</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>5. Paired GNN experiment</h1>
+<p><img alt="Original and augmented GNN test metrics" src="analysis/../../results/figures/gnn_ablation_metrics.png"></p>
+<details><summary>Speaker notes</summary>Role 4 used one GPU and seed 42 for both arms. Augmentation raised illicit precision from 65.94% to 73.14%, lowered recall from 37.01% to 31.37%, and lowered F1 from 47.41% to 43.91%. It produced 31 fewer false positives and 23 more false negatives. The two arms selected checkpoints on validation and used the same test split. <a href="analysis/../../results/figures/gnn_ablation_confusion.png">Confusion matrices</a> · <a href="analysis/../../results/figures/gnn_ablation_validation_f1.png">Validation curves</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>6. Conclusions and limitations</h1>
+<p>Hybrid delivered the fastest measured graph extraction on this host. Independent OpenMP reproduction preserved full-dataset correctness.</p>
+<p>The paired GNN showed a precision–recall trade-off at seed 42. The added features reduced illicit F1 in that run.</p>
+<p>Broader GNN conclusions need repeated matched seeds. General CPU scaling conclusions need additional workloads and environments.</p>
+<details><summary>Speaker notes</summary>The Role 3 archive lacks benchmark feature CSVs, binaries and allocation accounting. The audit established recorded parity and recalculated timings from the logs. The Role 4 archive retains checksums, raw metrics, epochs and source snapshots, with the original tensor and image stored externally. Role 6 performed no independent GPU training or MPI scaling run. <a href="analysis/claims_to_evidence.csv">Evidence claims and limitations</a></details>
+</article>
+<article><header>GROUP 7 &nbsp; / &nbsp; PARALLEL FINANCIAL FRAUD DETECTION</header><h1>7. Live demonstration</h1>
+<p>1. Run the evidence checker and show the accepted CPU run count and both GNN confusion matrices.</p>
+<p>2. Regenerate the figures and compare absolute runtime with per-mode speedup.</p>
+<p>3. Run the synthetic OpenMP smoke test and open the stored full Elliptic parity record.</p>
+<p>4. Trigger the missing-host provenance check to show an expected failure.</p>
+<p>The <a href="analysis/demo.md">demo guide</a> contains the commands and the expected outputs.</p>
+</article>
+<nav><button onclick="go(i-1)">Previous</button> <button onclick="go(i+1)">Next</button></nav>
+<script>let i=0,slides=document.querySelectorAll("article");function go(j){i=Math.max(0,Math.min(j,slides.length-1));slides.forEach((s,k)=>s.hidden=k!==i);scrollTo(0,0)}go(0);document.onkeydown=e=>{if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1)}</script></html>

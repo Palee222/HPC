@@ -1,0 +1,89 @@
+name: Evidence validation
+
+on:
+  push:
+    branches: [main, role6-evidence-report]
+  pull_request:
+    paths:
+      - 'src/analysis/**'
+      - 'results/analysis/evidence/**'
+      - 'results/graph_ml/**'
+      - '.github/workflows/evidence.yml'
+      - 'data/**'
+      - 'src/reference/**'
+      - 'fixtures/**'
+      - 'tests/**'
+      - 'src/parallel/**'
+      - 'src/graph_ml/**'
+      - 'results/reference/**'
+      - 'results/parallel/**'
+      - 'src/pipeline/**'
+      - 'REPRODUCE.md'
+      - 'env/**'
+      - 'results/pipeline/**'
+      - 'slurm/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install plotting and test dependencies
+        run: python -m pip install -r env/requirements.txt
+      - name: Audit repository evidence
+        run: python src/analysis/evidence.py --out results/analysis/new_audit.json
+      - name: Generate figures from passing audit entries
+        if: ${{ always() && hashFiles('results/analysis/new_audit.json') != '' }}
+        run: python src/analysis/figures.py results/analysis/new_audit.json results/analysis/figures
+      - name: Missing provenance negative test
+        if: always()
+        run: |
+          mkdir -p results/analysis
+          input=$(mktemp)
+          trap 'rm -f "$input"' EXIT
+          printf 'date: test\n' > "$input"
+          status=0
+          python src/analysis/evidence.py --env-only "$input" > results/analysis/negative-test.json || status=$?
+          test "$status" -eq 1
+          python -c 'import json; assert "host" in json.load(open("results/analysis/negative-test.json"))["errors"]'
+      - name: Evidence audit regression tests
+        if: always()
+        run: python -m unittest src.analysis.test_evidence
+      - name: Verify the committed independent Elliptic run record
+        if: always()
+        run: |
+          (cd results/analysis/evidence/elliptic_openmp_20261213 && sha256sum -c SHA256SUMS)
+          python src/pipeline/release.py check results/analysis/evidence/elliptic_openmp_20261213/manifest.json
+      - name: Reference and pipeline tests
+        if: always()
+        run: |
+          mkdir -p results/analysis
+          make test 2>&1 | tee results/analysis/reference-tests.log
+      - name: Role 4 tensor handoff tests
+        if: always()
+        run: |
+          mkdir -p results/analysis
+          python -m pytest -q tests/graph_ml/test_structural_features.py 2>&1 | tee results/analysis/tensor-tests.log
+      - name: Independent synthetic OpenMP smoke test
+        if: always()
+        run: bash src/analysis/smoke_test.sh
+      - name: Archive results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: role6-evidence
+          path: results/analysis/
+          if-no-files-found: error

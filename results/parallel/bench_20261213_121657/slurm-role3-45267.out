@@ -1,0 +1,58 @@
+make: Entering directory '/home/hpca41/HPC/src/reference'
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o main.o main.c
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o graph.o graph.c
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L  -c -o features.o features.c
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic -o graphfeat main.o graph.o features.o -lm
+make: Leaving directory '/home/hpca41/HPC/src/reference'
+make: Entering directory '/home/hpca41/HPC/ROLE3'
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L -fopenmp OpenMP.c ../src/reference/graph.c ../src/reference/features.c  -lm -o openmp_graphfeat
+mpicc -O2 -std=c11 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L -fopenmp MPI.c ../src/reference/graph.c ../src/reference/features.c  -lm -o mpi_graphfeat
+gcc -O2 -std=c11 -Wall -Wextra -Wpedantic speedupplots.c -o speedupplots
+make: Leaving directory '/home/hpca41/HPC/ROLE3'
+PASS: openmp ranks=1 threads=1 repeat=1
+PASS: openmp ranks=1 threads=1 repeat=2
+PASS: openmp ranks=1 threads=1 repeat=3
+PASS: mpi ranks=1 threads=1 repeat=1
+PASS: mpi ranks=1 threads=1 repeat=2
+PASS: mpi ranks=1 threads=1 repeat=3
+PASS: openmp ranks=1 threads=2 repeat=1
+PASS: openmp ranks=1 threads=2 repeat=2
+PASS: openmp ranks=1 threads=2 repeat=3
+PASS: mpi ranks=2 threads=1 repeat=1
+PASS: mpi ranks=2 threads=1 repeat=2
+PASS: mpi ranks=2 threads=1 repeat=3
+PASS: openmp ranks=1 threads=4 repeat=1
+PASS: openmp ranks=1 threads=4 repeat=2
+PASS: openmp ranks=1 threads=4 repeat=3
+PASS: mpi ranks=4 threads=1 repeat=1
+PASS: mpi ranks=4 threads=1 repeat=2
+PASS: mpi ranks=4 threads=1 repeat=3
+PASS: openmp ranks=1 threads=8 repeat=1
+PASS: openmp ranks=1 threads=8 repeat=2
+PASS: openmp ranks=1 threads=8 repeat=3
+PASS: mpi ranks=8 threads=1 repeat=1
+PASS: mpi ranks=8 threads=1 repeat=2
+PASS: mpi ranks=8 threads=1 repeat=3
+PASS: openmp ranks=1 threads=16 repeat=1
+PASS: openmp ranks=1 threads=16 repeat=2
+PASS: openmp ranks=1 threads=16 repeat=3
+PASS: mpi ranks=16 threads=1 repeat=1
+PASS: mpi ranks=16 threads=1 repeat=2
+PASS: mpi ranks=16 threads=1 repeat=3
+PASS: hybrid ranks=1 threads=1 repeat=1
+PASS: hybrid ranks=1 threads=1 repeat=2
+PASS: hybrid ranks=1 threads=1 repeat=3
+PASS: hybrid ranks=1 threads=2 repeat=1
+PASS: hybrid ranks=1 threads=2 repeat=2
+PASS: hybrid ranks=1 threads=2 repeat=3
+PASS: hybrid ranks=2 threads=2 repeat=1
+PASS: hybrid ranks=2 threads=2 repeat=2
+PASS: hybrid ranks=2 threads=2 repeat=3
+PASS: hybrid ranks=4 threads=2 repeat=1
+PASS: hybrid ranks=4 threads=2 repeat=2
+PASS: hybrid ranks=4 threads=2 repeat=3
+PASS: hybrid ranks=8 threads=2 repeat=1
+PASS: hybrid ranks=8 threads=2 repeat=2
+PASS: hybrid ranks=8 threads=2 repeat=3
+Wrote results/role3/bench_20261213_121657/scaling.csv, results/role3/bench_20261213_121657/speedup.svg and results/role3/bench_20261213_121657/efficiency.svg
+Benchmark results: results/role3/bench_20261213_121657
