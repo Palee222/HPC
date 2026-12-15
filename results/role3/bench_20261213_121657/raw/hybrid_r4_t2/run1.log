@@ -1,0 +1,5 @@
+mode=hybrid ranks=4 threads=2
+executable=ROLE3/mpi_graphfeat
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+mpi_graphfeat: 203769 nodes, 49 steps, 4 ranks x 2 threads, 234355 directed / 234355 undirected edges; total 0.437 s
+PASS: 203769 rows, max |pagerank diff| = 0.000e+00
